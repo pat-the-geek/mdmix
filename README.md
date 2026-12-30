@@ -170,9 +170,11 @@ The words of a recipe are French, and explained at the top of section 2 of `mdmi
 
 ## How the sound is made
 
-**In the factory**, nothing is recorded. Every sound is computed while you listen, in sixteen families and two drum kits: the guitar is a simulated string, the metal a sum of tones that are not in tune with each other. All tracks go through the same hangar, a two-second reverberation that ducks on every hammer hit. No two notes are quite alike, but that chance depends on their place in the piece: the same text always gives the same sounds.
+**In the factory**, nothing is recorded. Every sound is computed while you listen, in sixteen families and two drum kits: the guitar is a simulated string, the metal a sum of tones that are not in tune with each other. The drums and guitars play in a short room, the machines in a longer hangar. Every hammer hit pushes the machines down for a moment, never the guitars. The drummer leans on the beats and goes lighter in between. No two notes are quite alike, but that chance depends on their place in the piece: the same text always gives the same sounds.
 
 **With `studio`**, recordings play, each instrument at a few pitches; the player takes the closest one and runs it a little faster or slower. The basses, the organ and the drums are still computed.
+
+**The number after the logo** is the version of the engine, also in `MDMIX.version`. It goes up when a piece no longer sounds the same. Version 2.0 gives the band its balance back: a kick that no longer covers everything, fuller guitars, a plucked string inside the machine bass. The text of the pieces has not changed.
 
 ## What md|mix does not do
 

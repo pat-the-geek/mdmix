@@ -170,9 +170,11 @@ Les mots d’une recette sont expliqués en tête de la partie 2 de `mdmix.js`. 
 
 ## Comment le son est fait
 
-**À l’usine**, rien n’est enregistré. Chaque son est calculé pendant que vous écoutez, en seize familles et deux batteries : la guitare est une corde simulée, le métal une somme de sons purs qui ne s’accordent pas entre eux. Toutes les pistes passent par le même hangar, une résonance de deux secondes qui se baisse à chaque coup de marteau. Deux notes ne sont jamais tout à fait pareilles, mais ce hasard dépend de leur place dans le morceau : le même texte donne toujours les mêmes sons.
+**À l’usine**, rien n’est enregistré. Chaque son est calculé pendant que vous écoutez, en seize familles et deux batteries : la guitare est une corde simulée, le métal une somme de sons purs qui ne s’accordent pas entre eux. La batterie et les guitares jouent dans une pièce courte, les machines dans un hangar plus long. Chaque coup de marteau baisse un instant les machines, jamais les guitares. Le batteur appuie sur les temps et joue plus léger entre eux. Deux notes ne sont jamais tout à fait pareilles, mais ce hasard dépend de leur place dans le morceau : le même texte donne toujours les mêmes sons.
 
 **Avec `studio`**, des enregistrements jouent, chaque instrument à quelques hauteurs ; le lecteur prend le plus proche et le fait tourner un peu plus vite ou un peu moins vite. Les basses, l’orgue et la batterie restent calculés.
+
+**Le nombre après le logo** est la version du moteur, aussi dans `MDMIX.version`. Il monte quand un morceau ne sonne plus pareil. La version 2.0 rééquilibre le groupe : une grosse caisse qui ne couvre plus tout, des guitares plus pleines, une corde pincée dans la basse machine. Le texte des morceaux n’a pas changé.
 
 ## Ce que md|mix ne fait pas
 

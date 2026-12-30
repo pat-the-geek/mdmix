@@ -132,6 +132,10 @@
     return { studio: /(^|\s)studio(?=\s|$)/i.test((info || '') + ' ' + (/^\s*(?:`{3,}|~{3,})\s*md[|-]?mix[^\n]*/i.exec(src || '') || [''])[0]) ? 256 : 0, tempo, pistes, avis, fautes, volumes, L, barres: larg.length ? barres : fin };
   }
 
+  // La version du moteur, écrite après le logo. Elle monte quand un morceau ne sonne plus pareil : 2.0 rééquilibre le groupe
+  // (graves, guitares à part, vraie corde dans la basse, pièces courtes).
+  const VERSION = '2.0';
+
   // ═══ 2. LES SONS — des recettes, pas des enregistrements ═══════════════════
   /* Une recette :
        corde    [brillance, force de l'ampli]  une vraie corde simulée, sa quinte et son octave, dans un ampli : la guitare
@@ -139,6 +143,7 @@
        ondes    [forme, rapport à la note, niveau, désaccord en centièmes de demi-ton] ; les formes « nappe » (sept voix, en
                 stéréo) et « epaisse » (trois voix, au centre) s'ajoutent à sine, triangle, square et sawtooth
        sous     niveau                         une onde pure une octave plus bas, jamais salie : le ventre
+       basse    niveau                         une vraie corde pincée, propre, sous le son de la machine
        fm       [rapport, force, chute en s]   une onde en secoue une autre
        anneau   rapport à la note              deux ondes multipliées : la radio
        sature   force                          l'ampli poussé à fond
@@ -157,12 +162,12 @@
     /* 00 */ { nom: 'Tôle frappée', metal: [[1, 2.01, 2.76, 4.07, 5.4, 6.83, 8.93], .55, .9], sature: 3, filtre: ['lowpass', 3800, .8, 2.4, .1], env: [.001, .9, .25, .14], n: 2.4 },
     /* 08 */ { nom: 'Tuyaux', metal: [[1, 2.756, 5.404, 8.933, 13.34], 1.5, .25], sature: 1.2, filtre: ['lowpass', 9000, .5, 1, .1], env: [.001, 1.8, .2, .7], n: 2.6 },
     /* 10 */ { nom: 'Orgue grinçant', ondes: [['nappe', 1, .8, 0], ['epaisse', 1.5, .45, 6], ['nappe', 2, .3, 0]], sature: 5, bits: 10, derive: .35, filtre: ['lowpass', 2200, 2, 1.3, .2], ampli: [2.5, 4600], env: [.012, .1, .9, .07], n: 0.7 },
-    /* 18 */ { nom: 'Guitare saturée', corde: [.62, 16], filtre: ['lowpass', 9000, .5, 1, .1], env: [.001, 3, .7, .035], n: 2.3 },
-    /* 20 */ { nom: 'Basse machine', ondes: [['epaisse', 1, 1, 0], ['sawtooth', 2.003, .22, 7]], sous: .75, pente: 2, derive: .4, sature: 6, filtre: ['lowpass', 380, 4.5, 6, .085], ampli: [6, 4200], env: [.002, .3, .6, .035], octave: -1, n: 0.75 },
+    /* 18 */ { nom: 'Guitare saturée', corde: [.62, 16], filtre: ['lowpass', 9000, .5, 1, .1], env: [.001, 3, .7, .035], n: 2.5 },
+    /* 20 */ { nom: 'Basse machine', ondes: [['epaisse', 1, 1, 0], ['sawtooth', 2.003, .22, 7]], sous: .5, basse: .8, pente: 2, derive: .4, sature: 6, filtre: ['lowpass', 380, 4.5, 6, .085], ampli: [6, 4200], env: [.0008, .3, .6, .022], octave: -1, n: 1.12 },
     /* 28 */ { nom: 'Cordes froides', ondes: [['nappe', 1, .8, 0], ['nappe', 2, .35, 5], ['nappe', .5, .3, -4]], derive: .5, sature: 1.6, filtre: ['lowpass', 2100, .9, .5, .35], ampli: [2, 6500], env: [.11, .4, .9, .45], souffle: ['bandpass', 4, .7, .1, 0], n: 0.95 },
     /* 30 */ { nom: 'Voix de robot', ondes: [['epaisse', 1, 1, 0], ['epaisse', .5, .5, 0]], sature: 4, voyelle: true, filtre: ['lowpass', 5200, .7, 1, .1], ampli: [4, 4800], env: [.02, .3, .85, .08], souffle: ['highpass', 6, .7, .06, 0], n: 0.95 },
-    /* 38 */ { nom: 'Sirène', ondes: [['nappe', 1, 1, 0], ['epaisse', .5, .6, 0]], sature: 7, derive: .3, filtre: ['lowpass', 2600, 2, .35, .16], ampli: [3, 5600], env: [.03, .3, .85, .16], glisse: [.7, .19], n: 0.62 },
-    /* 40 */ { nom: 'Acide', ondes: [['sawtooth', 1, 1, 0], ['square', .5, .3, 0]], pente: 2, derive: .75, sature: 2.5, filtre: ['lowpass', 520, 9, 7, .13], ampli: [9, 6000], env: [.002, .28, .55, .03], n: 0.8 },
+    /* 38 */ { nom: 'Sirène', ondes: [['nappe', 1, 1, 0], ['epaisse', .5, .6, 0]], sature: 7, derive: .3, filtre: ['lowpass', 2600, 2, .35, .16], ampli: [3, 5600], env: [.03, .3, .85, .16], glisse: [.5, .16], n: 0.7 },
+    /* 40 */ { nom: 'Acide', ondes: [['sawtooth', 1, 1, 0], ['square', .5, .3, 0]], pente: 2, derive: .75, sature: 2.5, filtre: ['lowpass', 520, 9, 7, .13], ampli: [9, 6000], env: [.0008, .28, .55, .025], n: 0.95 },
     /* 48 */ { nom: 'Vapeur', ondes: [['sine', 1, .2, 0]], sature: 1.5, filtre: ['lowpass', 8000, .5, 1, .1], env: [.03, .2, .8, .22], souffle: ['bandpass', 1, 22, 9, 0], n: 2.8 },
     /* 50 */ { nom: 'Scie', ondes: [['nappe', 1, 1, 0], ['nappe', 2, .4, 6], ['epaisse', .5, .4, 0]], sature: 5, derive: .3, filtre: ['lowpass', 5200, 1.2, 1.8, .12], ampli: [3, 8000], env: [.003, .25, .75, .07], n: 0.85 },
     /* 58 */ { nom: 'Bourdon', ondes: [['epaisse', .5, 1, 0], ['nappe', 1, .35, 0]], sous: .4, pente: 2, derive: .8, sature: 6, filtre: ['lowpass', 420, 2.2, 2.6, .8], ampli: [4, 2400], env: [.12, .6, .9, .5], n: 0.6 },
@@ -180,7 +185,7 @@
      `sature` écrase le tout ; `coupe` ferme la porte d'un coup sec après tant de secondes ; `pas` : un point sur tant (la vieille
      machine) ; `large` : l'écart entre la gauche et la droite.                                       */
   const TAMBOURS = {
-    b: { nom: 'marteau', sature: 5, large: 0, couches: [{ ton: [310, 46, .021], n: 1, d: .5 }, { ton: [1900, 160, .004], n: .5, d: .02 }, { souffle: ['bandpass', 3600, .6], n: .5, d: .012 }, { souffle: ['lowpass', 380, .7], n: .5, d: .13 }] },
+    b: { nom: 'marteau', n: .98, sature: 3.2, large: 0, couches: [{ ton: [310, 52, .021], n: 1, d: .36 }, { ton: [180, 104, .02], n: .4, d: .16 }, { ton: [1900, 160, .004], n: .5, d: .02 }, { souffle: ['bandpass', 3600, .6], n: .5, d: .012 }, { souffle: ['lowpass', 380, .7], n: .5, d: .13 }] },
     t: { nom: 'presse', n: 1.25, sature: 5, coupe: .2, large: .5, couches: [{ ton: [290, 178, .018], n: .8, d: .16 }, { souffle: ['bandpass', 1900, .45], n: 1.1, d: .26, fois: [0, .009] }, { souffle: ['highpass', 5200, .6], n: .5, d: .2 }, { metal: [640, 7, .5], n: .35, d: .16 }] },
     s: { nom: 'étincelle', n: 1.3, sature: 2.5, pas: 2, large: .35, couches: [{ metal: [5200, 9, .8], n: .6, d: .06 }, { souffle: ['highpass', 8200, .7], n: .8, d: .05 }] },
     c: { nom: 'chaîne', sature: 4, large: .8, couches: [{ metal: [1500, 11, 1], n: .7, d: .09, fois: [0, .017, .031, .052, .083] }, { souffle: ['bandpass', 2900, 2], n: .8, d: .19, fois: [0, .024, .06] }] },
@@ -189,7 +194,7 @@
   };
   // 90 : la même écriture, sur une batterie de studio. Peau, timbre, cymbales ; à peine poussée.
   const STUDIO = {
-    b: { nom: 'grosse caisse', n: 1.35, sature: 1.3, large: 0, couches: [{ ton: [165, 52, .028], n: 1, d: .42 }, { souffle: ['bandpass', 3100, .8], n: .28, d: .012 }, { souffle: ['lowpass', 240, .8], n: .3, d: .09 }] },
+    b: { nom: 'grosse caisse', n: 1.35, sature: 1.3, large: 0, couches: [{ ton: [165, 52, .028], n: 1, d: .42 }, { ton: [84, 49, .04], n: .5, d: .34 }, { souffle: ['bandpass', 3100, .8], n: .28, d: .012 }, { souffle: ['lowpass', 240, .8], n: .3, d: .09 }] },
     t: { nom: 'caisse claire', n: 1.6, sature: 1.5, large: .4, couches: [{ ton: [262, 188, .012], n: .75, d: .17 }, { ton: [410, 331, .01], n: .35, d: .1 }, { souffle: ['bandpass', 3300, .4], n: .85, d: .23 }, { souffle: ['highpass', 6500, .6], n: .45, d: .15 }, { souffle: ['bandpass', 1500, .7], n: .5, d: .015 }] },
     s: { nom: 'charleston', n: 1.2, sature: 1.1, large: .35, couches: [{ metal: [3950, 14, .9], n: .5, d: .075 }, { souffle: ['highpass', 8800, .7], n: .75, d: .07 }] },
     c: { nom: 'charleston ouverte', n: 1.2, sature: 1.1, large: .4, couches: [{ metal: [3950, 14, .9], n: .5, d: .42 }, { souffle: ['highpass', 8000, .7], n: .7, d: .4 }] },
@@ -269,6 +274,14 @@
   }
   // Une guitare : trois cordes pincées (Karplus et Strong), jouées deux fois, à gauche et à droite, dans un ampli et son
   // haut-parleur. Une note courte est étouffée de la paume ; une note tenue sonne.
+  // Un ampli à lampes : deux étages qui n'écrasent pas pareil en haut et en bas. Calculé deux fois plus fin, sinon les aigus grincent faux.
+  function ampli(s, sr, force) {
+    const n = s.length, e = new Float32Array(n * 2), a = Math.tanh(.16);
+    for (let i = 0; i < n; i++) { e[2 * i] = s[i]; e[2 * i + 1] = (s[i] + (i + 1 < n ? s[i + 1] : 0)) / 2; }
+    for (let i = 0; i < e.length; i++) { const u = e[i], y = Math.tanh(u * force * 6 + .16) - a; e[i] = Math.tanh(y * 1.6 + .12 * u); }
+    passer(e, sr * 2, 'lowpass', 15000, .54); passer(e, sr * 2, 'lowpass', 15000, 1.3);
+    for (let i = 0; i < n; i++) s[i] = e[2 * i];
+  }
   function guitare(x, f, [brillance, force], v, courte, prise) {
     return cuire(x, ['corde', f.toFixed(1), v, +courte, prise].join(), courte ? .42 : 2.6, (n, sr) => niveler([0, 1].map(cote => {
       const s = new Float32Array(n), h = des(Math.round(f) * 7 + cote * 91 + prise * 17);
@@ -276,19 +289,20 @@
         const S = courte ? .5 : .5 - brillance * .42, L = sr / (f * r * (1 + (h() - .5) * .0032)) - S, N = Math.floor(L), q = L - N, ligne = new Float32Array(N + 2);
         let bas = 0; for (let i = 0; i < ligne.length; i++) { bas += (h() * 2 - 1 - bas) * (courte ? .35 : .6); ligne[i] = bas; }
         const pince = Math.max(1, Math.round(N * (.13 + h() * .05))), excite = ligne.slice(); for (let i = 0; i < ligne.length; i++) ligne[i] = excite[i] - excite[(i + pince) % ligne.length] * .8;
-        const perte = Math.pow(.001, 1 / ((courte ? .38 : 5) * f * r)), T = ligne.length, depart = Math.round(k * .0035 * sr * (.6 + h()));   // les doigts n'attaquent pas ensemble
+        const perte = Math.pow(.001, 1 / ((courte ? .38 : 5) * f * r)), T = ligne.length, depart = Math.round(k * .0012 * sr * (.6 + h()));   // les doigts n'attaquent pas ensemble
         let w = 0, avant = 0;
         for (let i = depart; i < n; i++) {
           const a = ligne[(w - N + T * 2) % T], b = ligne[(w - N - 1 + T * 2) % T], y = a + (b - a) * q, z = (y * (1 - S) + avant * S) * perte;
           avant = y; ligne[w] = z; w = (w + 1) % T; s[i] += z * niv;
         }
       });
-      passer(s, sr, 'highpass', 110, .7); passer(s, sr, 'cloche', 780, .8, 7);
-      const F = force * [.1, .22, .45, .8, 1.1, 1.5, 2, 2.6][v], pousse = Math.min(2.6, .7 + v * .4);
-      for (let i = 0; i < n; i++) s[i] = Math.tanh(s[i] * F + .12) - .119;                      // une lampe n'écrase pas pareil en haut et en bas
-      passer(s, sr, 'highpass', 70, .7);
-      for (let i = 0; i < n; i++) s[i] = Math.tanh(s[i] * pousse);
-      passer(s, sr, 'cloche', 430, .9, -5); passer(s, sr, 'cloche', 2700 + cote * 260, 1.1, 6); passer(s, sr, 'lowpass', 5200, .8); passer(s, sr, 'lowpass', 6400, .6); passer(s, sr, 'cloche', 105, .9, 4);
+      const ongle = Float32Array.from({ length: Math.floor(sr * .012) }, (_, i) => (h() * 2 - 1) * Math.exp(-i / (sr * .0022))); passer(ongle, sr, 'bandpass', 2800, .9);
+      niveler([s], 1); for (let i = 0; i < ongle.length; i++) s[i] += ongle[i] * (courte ? .5 : .35);
+      passer(s, sr, 'highpass', 90, .7); passer(s, sr, 'cloche', 700, .8, 3.5);
+      ampli(s, sr, force * [.012, .03, .06, .11, .15, .19, .25, .33][v] * (cote ? .87 : 1));
+      passer(s, sr, 'highpass', 65, .7); passer(s, sr, 'cloche', 125, .8, 4); passer(s, sr, 'cloche', 330, .8, 3.5); passer(s, sr, 'cloche', 565, 1.3, -5);
+      passer(s, sr, 'cloche', cote ? 1080 : 980, .9, 3); passer(s, sr, 'cloche', cote ? 1520 : 1400, 1.1, 3); passer(s, sr, 'cloche', 2700 + cote * 220, 1, 1); passer(s, sr, 'lowpass', 5400, .75); passer(s, sr, 'lowpass', 6200 - cote * 300, .6);
+      const sec = s.slice(); [[.00037, .16], [.00083, -.12], [.0017, .08], [.0031, -.05]].forEach(([r, q]) => { const o = Math.round((r + cote * .00011) * sr); for (let i = o; i < n; i++) s[i] += sec[i - o] * q; });   // les bords du baffle
       for (let i = 0; i < n; i++) s[i] *= Math.min(1, (n - i) / (sr * .05));
       return s;
     }), .8));
@@ -381,13 +395,18 @@
   function sonner(x, sortie, t, duree, prog, h, noire, rang, tot = x.currentTime) {
     const I = prog & 256 ? instrument(prog) : null; if (I && (I.prise || I.banque) && (I.prise || rejouer(x, sortie, t, duree, I, h, rang || 0, des((rang || 0) * 53 + h * 7 + prog), tot))) { if (I.prise) interpreter(x, sortie, t, duree, prog, h, rang, tot); return; }
     const R = I || RECETTES[prog >> 3], v = prog & 7, f = 440 * Math.pow(2, (h - 69) / 12 + (R.octave || 0)), place = rang || 0, sort = des(place * 53 + h * 7 + prog);
-    const [a, d, s, r] = R.env, fin = Math.max(t + duree * .95, t + a), arret = fin + r * 3 + .03;
+    const [a, d, s, r] = R.env, fin = Math.max(t + duree * (duree < .17 && (R.basse || R.nom === 'Acide') ? .72 : .95), t + a), arret = fin + r * 3 + .03;
     if (a > .01) t = Math.max(Math.min(t, tot), t - a * .7);   // un son qui monte lentement part en avance : c'est son milieu qui tombe sur le temps
     const haut = .2 * R.n * (.94 + sort() * .1) * (place % 4 === 0 ? 1.1 : 1) * (1 + Math.max(0, 3 - v) * .1);              // le temps fort appuie un peu
     let but = gain(x, 0, sortie);
     const vol = but.gain;
     vol.setValueAtTime(0, t); vol.linearRampToValueAtTime(haut, t + a);
     vol.setTargetAtTime(haut * s, t + a, d / 3); vol.setTargetAtTime(0, fin, r / 3);
+    if (R.basse) {
+      const [b, vite] = enregistrer(x, { prise: 'basse' }, h + 12 * (R.octave || 0), Math.floor(sort() * 3)), o = x.createBufferSource();
+      const corps = filtrer(x, 'peaking', 105, .8, gain(x, R.basse * 1.6, but)); corps.gain.value = 5;
+      o.buffer = b; o.playbackRate.value = vite; o.connect(corps); o.start(t); o.stop(arret);
+    }
     if (R.sous) { const o = x.createOscillator(); o.frequency.value = f < 70 ? f : f / 2; o.connect(gain(x, R.sous, but)); o.start(t); o.stop(arret); }
     if (R.hache) {
       const porte = gain(x, 1 - R.hache[1] / 2, but), lfo = x.createOscillator();
@@ -409,6 +428,7 @@
     let entree = R.sature || R.bits ? ecraser(x, (R.sature || 1) * (R.corde ? 1 : crasse(v)), R.bits, fi) : fi;
     if (R.corde || R.metal) {
       const b = x.createBufferSource(); b.buffer = R.corde ? guitare(x, f, R.corde, v, duree < .17, Math.floor(sort() * 3)) : tole(x, f, R.metal, Math.floor(sort() * 2));
+      if (R.corde) { b.playbackRate.setValueAtTime(1.007, t); b.playbackRate.setTargetAtTime(1, t, .022); }
       b.connect(entree); b.start(t); b.stop(arret);
       return;
     }
@@ -441,12 +461,14 @@
   }
 
   // Un coup. Une majuscule frappe plus fort.
-  function frapper(x, sortie, t, prog, lettre, rang) {
+  // Un batteur appuie sur les temps : [une case sur tant est un temps fort, la force des autres]. Une majuscule reste pleine.
+  const APPUIS = { b: [4, .84], t: [4, .74], s: [2, .65], c: [2, .8] };
+  function frapper(x, sortie, t, prog, lettre, rang, c = 0) {
     const k = lettre.toLowerCase(), T = battre(k, (prog >> 4) & 7, prog & 256), sort = des((rang || 0) * 29 + k.charCodeAt(0));
-    const b = x.createBufferSource(), fort = lettre < 'a', leger = k === 'b' ? 1 : .86 + sort() * .2;
+    const b = x.createBufferSource(), fort = lettre < 'a', A = APPUIS[k], appui = fort || !A || c % A[0] === 0 ? 1 : A[1], leger = (k === 'b' ? .97 + sort() * .06 : .9 + sort() * .14) * appui;
     b.buffer = coup(x, k, T, (prog >> 4) & 7, Math.floor(sort() * 3));
     b.playbackRate.value = k === 'b' ? 1 : .985 + sort() * .03;
-    b.connect(gain(x, (fort ? 1.3 : 1) * .5 * leger * (T.n || 1), sortie)); b.start(t);
+    b.connect(gain(x, (fort ? 1.3 : 1) * .5 * leger * (T.n || 1), appui < 1 && k !== 'b' ? filtrer(x, 'lowpass', 5000 + 9000 * appui, .5, sortie) : sortie)); b.start(t);
   }
   // Tout ce qu'un morceau demande de calculer, avant qu'il parte : rien ne se fabrique pendant qu'il joue.
   function preparer(x, M) {
@@ -454,6 +476,7 @@
       if (p.prog > 127) { const k = n.s.toLowerCase(); for (let i = 0; i < 3; i++) coup(x, k, battre(k, (p.prog >> 4) & 7, M.studio), (p.prog >> 4) & 7, i); return; }
       const I = M.studio ? instrument(p.prog) : null; if (I && I.banque && !fichiers(I.banque).some(c => ruban(x, c).rate)) return; if (I && I.prise) { for (let i = 0; i < 3; i++) enregistrer(x, I, n.h + 12 * (I.octave || 0), i); return; }
       const R = I || RECETTES[p.prog >> 3], f = 440 * Math.pow(2, (n.h - 69) / 12 + (R.octave || 0));
+      if (R.basse) for (let i = 0; i < 3; i++) enregistrer(x, { prise: 'basse' }, n.h + 12 * (R.octave || 0), i);
       if (R.corde) for (let i = 0; i < 3; i++) guitare(x, f, R.corde, p.prog & 7, n.d * 30 / M.tempo < .17, i);
       else if (R.metal) for (let i = 0; i < 2; i++) tole(x, f, R.metal, i);
       else R.ondes.forEach(([forme, r]) => { if (forme === 'nappe' || forme === 'epaisse') scies(x, forme, Math.max(0, Math.min(5, Math.round(Math.log2(f * r / 55))))); });
@@ -464,31 +487,37 @@
   // un plafond. `pompe` : tout s'écrase sous le marteau, puis remonte.
   function table(x, croche) {
     const pas = croche || .2, plafond = ecraser(x, 1.1, 0, gain(x, .88, x.destination)), serre = x.createDynamicsCompressor();
-    serre.threshold.value = -14; serre.ratio.value = 3.5; serre.knee.value = 8; serre.attack.value = .012; serre.release.value = .14; serre.connect(plafond);
-    const clair = filtrer(x, 'highshelf', 5200, .7, serre), creux = filtrer(x, 'peaking', 300, .8, clair); clair.gain.value = 3.5; creux.gain.value = -3;   // un peu d'air, moins de boue
-    const tout = filtrer(x, 'highpass', 30, .7, gain(x, .62, creux)), voix = gain(x, .85, tout), coups = gain(x, 1, tout);
+    serre.threshold.value = -12; serre.ratio.value = 2.6; serre.knee.value = 10; serre.attack.value = .018; serre.release.value = .14; serre.connect(plafond);
+    const clair = filtrer(x, 'highshelf', 5200, .7, serre), creux = filtrer(x, 'peaking', 300, .8, clair); clair.gain.value = 2; creux.gain.value = -1.5;   // un peu d'air, moins de boue
+    const tout = filtrer(x, 'highpass', 30, .7, gain(x, .74, creux)), voix = gain(x, .85, tout), coups = gain(x, 1, tout);
     const presse = x.createDynamicsCompressor(); presse.threshold.value = -34; presse.ratio.value = 14; presse.attack.value = .002; presse.release.value = .09;
-    coups.connect(presse); presse.connect(ecraser(x, 7, 0, filtrer(x, 'bandpass', 1300, .35, gain(x, .13, serre))));
+    coups.connect(presse); presse.connect(ecraser(x, 7, 0, filtrer(x, 'bandpass', 1300, .35, gain(x, .09, serre))));
     voix.connect(filtrer(x, 'highpass', 260, .7, ecraser(x, 5, 0, filtrer(x, 'lowpass', 5200, .7, gain(x, .06, serre)))));
-    const salle = x.createConvolver();
-    salle.buffer = cuire(x, 'hangar', 2.1, (n, sr) => [0, 1].map(c => {
-      const d = new Float32Array(n), h = des(31 + c); let lisse = 0;
-      for (let i = Math.floor(.012 * sr); i < n; i++) { const u = i / n; lisse += (h() * 2 - 1 - lisse) * (.8 - .74 * Math.sqrt(u)); d[i] = lisse * Math.exp(-u * 6.5) * .55; }   // les aigus meurent d'abord
-      [.017, .029, .043, .067, .097].forEach((s, k) => { d[Math.floor((s + c * .005) * sr)] += (k % 2 ? -.6 : .7) * (1 - k * .15); });                                       // les murs de tôle
-      return d;
-    }));
-    const retour = gain(x, .7, clair), entreeSalle = filtrer(x, 'highpass', 240, .7, salle);                     // le grave reste sec : c'est lui qui frappe
-    salle.connect(gain(x, .34, retour)); voix.connect(gain(x, .3, entreeSalle)); coups.connect(gain(x, .2, entreeSalle));
+    // Les guitares ont leur voie : la grosse caisse ne les écrase pas. Le groupe joue dans une pièce courte, les machines dans une plus longue.
+    const guitares = gain(x, .85, tout), retour = gain(x, .7, clair);
+    guitares.connect(filtrer(x, 'highpass', 260, .7, ecraser(x, 5, 0, filtrer(x, 'lowpass', 5200, .7, gain(x, .04, serre)))));
+    const piece = (nom, long, murs, vers, grave) => {
+      const c = x.createConvolver();
+      c.buffer = cuire(x, nom, long * 1.15, (n, sr) => [0, 1].map(k => {
+        const d = new Float32Array(n), h = des(31 + k + murs.length * 10); let lisse = 0;
+        for (let i = Math.floor(.012 * sr); i < n; i++) { const s = i / sr; lisse += (h() * 2 - 1 - lisse) * (.75 - .6 * Math.sqrt(i / n)); d[i] = lisse * Math.exp(-6.9 * s / long) * .55; }   // les aigus meurent d'abord
+        murs.forEach((s, m) => { d[Math.floor((s + k * .0013) * sr)] += (m % 2 ? -.6 : .7) * (1 - m * .13); });
+        return d;
+      }));
+      c.connect(vers); return filtrer(x, 'highpass', grave, .7, c);                                      // le grave reste sec : c'est lui qui frappe
+    };
+    const studio = piece('piece', .53, [.006, .01, .016, .023, .035], gain(x, .5, clair), 180), entreeSalle = piece('hangar', 1.25, [.027, .041, .067, .097], gain(x, .4, retour), 240);
+    coups.connect(gain(x, .3, studio)); guitares.connect(gain(x, .14, studio)); voix.connect(gain(x, .24, entreeSalle)); coups.connect(gain(x, .08, entreeSalle)); guitares.connect(gain(x, .06, entreeSalle));
     // L'écho rebondit d'un côté à l'autre, trois croches plus tard.
     const g = x.createDelay(2), d = x.createDelay(2), va = filtrer(x, 'bandpass', 1500, .4, g), pg = x.createStereoPanner(), pd = x.createStereoPanner();
     const regler = c => { g.delayTime.value = d.delayTime.value = Math.min(1.9, c * 3); }; regler(pas);
     pg.pan.value = -.8; pd.pan.value = .8; g.connect(pg); d.connect(pd); pg.connect(retour); pd.connect(retour); g.connect(gain(x, .5, d)); d.connect(gain(x, .42, g)); voix.connect(gain(x, .11, va));
     const sol = gain(x, .1, serre);
     return {
-      voix, coups, sortie: plafond, regler,
+      voix, coups, guitares, sortie: plafond, regler,
       pompe(t, c) {
         const long = Math.min(.42, (c || pas) * 3.4);
-        [voix.gain, retour.gain].forEach((p, i) => { const plein = i ? 1 : .85; p.setTargetAtTime(plein * .22, t, .003); p.setTargetAtTime(plein, t + Math.min(.075, long * .25), Math.min(.075, long * .22)); });
+        [voix.gain, retour.gain].forEach((p, i) => { const plein = i ? 1 : .85; p.setTargetAtTime(plein * .5, t, .003); p.setTargetAtTime(plein, t + .012, .0435); });
         // Le grondement : la queue du marteau, renvoyée par les murs, entre deux coups.
         const b = x.createBufferSource(), e = gain(x, 0, sol);
         b.buffer = cuire(x, 'sol', .5, (n, sr) => { const h = des(77), s = Float32Array.from({ length: n }, (_, i) => (h() * 2 - 1) * .8 + Math.sin(6.2832 * 46 * i / sr) * .25); passer(s, sr, 'lowpass', 95, 1.2); passer(s, sr, 'lowpass', 130, .8); niveler([s], 1); for (let i = 0; i < n; i++) s[i] = Math.tanh(s[i] * 3); passer(s, sr, 'lowpass', 210, .7); return niveler([s], .8); });
@@ -736,7 +765,7 @@
     colle.threshold.value = -18; colle.ratio.value = 2.4; colle.knee.value = 10; colle.attack.value = .02; colle.release.value = .18;
     const garde = x.createDynamicsCompressor(); garde.threshold.value = -5; garde.ratio.value = 20; garde.knee.value = 0; garde.attack.value = .001; garde.release.value = .06; colle.connect(garde); garde.connect(gain(x, .82, plafond));
     const air = filtrer(x, 'highshelf', 7000, .7, colle), corps = filtrer(x, 'peaking', 340, .8, air); air.gain.value = 2.5; corps.gain.value = -2;
-    const tout = gain(x, .8, filtrer(x, 'highpass', 30, .7, corps)), voix = gain(x, .9, tout), coups = gain(x, 1, tout);
+    const tout = gain(x, .8, filtrer(x, 'highpass', 30, .7, corps)), voix = gain(x, .9, tout), guitares = gain(x, .9, tout), coups = gain(x, 1, tout);
     const appui = x.createDynamicsCompressor(); appui.threshold.value = -30; appui.ratio.value = 6; appui.attack.value = .012; appui.release.value = .08; coups.connect(appui); appui.connect(gain(x, .38, air));
     const salle = x.createConvolver();
     salle.buffer = cuire(x, 'salle', 2.2, (n, sr) => [0, 1].map(c => {
@@ -745,8 +774,8 @@
       for (let k = 0; k < 14; k++) d[Math.floor((.009 + h() * .055) * sr)] += (h() < .5 ? -1 : 1) * .5 * Math.exp(-k * .12);
       return niveler([d], .5)[0];
     }));
-    const envoi = filtrer(x, 'highpass', 260, .7, salle); salle.connect(gain(x, .3, air)); voix.connect(gain(x, .22, envoi)); coups.connect(gain(x, .1, envoi));
-    return { voix, coups, sortie: plafond, regler() {}, pompe(t) { voix.gain.setTargetAtTime(.72, t, .004); voix.gain.setTargetAtTime(.9, t + .05, .05); } };
+    const envoi = filtrer(x, 'highpass', 260, .7, salle); salle.connect(gain(x, .3, air)); voix.connect(gain(x, .22, envoi)); guitares.connect(gain(x, .16, envoi)); coups.connect(gain(x, .1, envoi));
+    return { voix, coups, guitares, sortie: plafond, regler() {}, pompe(t) { voix.gain.setTargetAtTime(.72, t, .004); voix.gain.setTargetAtTime(.9, t + .05, .05); } };
   }
 
   const cote = i => [0, -.3, .3, -.15, .2, -.5, .5][i % 7];
@@ -778,14 +807,14 @@
           const c = k * M.L + n.c;
           if (c < de || c >= a) return;
           const t = Math.max(x.currentTime, t0 + (c - p0) * croche);
-          if (p.prog > 127) { frapper(x, bus[i], t, p.prog + M.studio, n.s, n.c + i * 5); if ((n.s === 'b' || n.s === 'B') && (!p.v || p.v(n.c) > 2)) T.pompe(t, croche); }
+          if (p.prog > 127) { frapper(x, bus[i], t, p.prog + M.studio, n.s, n.c + i * 5, n.c); if ((n.s === 'b' || n.s === 'B') && (!p.v || p.v(n.c) > 2)) T.pompe(t, croche); }
           else sonner(x, bus[i], t, n.d * croche, p.prog + M.studio, n.h, croche * 2, n.c, Math.max(x.currentTime, t0));
         });
       });
     }
   }
   function lignes(x, T, M) {
-    return M.pistes.map((p, i) => { const s = x.createStereoPanner(); const g = gain(x, p.v ? force(p.v(0)) : 1, p.prog > 127 ? T.coups : T.voix); s.pan.value = p.prog > 127 ? 0 : cote(i); s.connect(g); s.volume = g.gain; return s; });
+    return M.pistes.map((p, i) => { const s = x.createStereoPanner(); const g = gain(x, p.v ? force(p.v(0)) : 1, p.prog > 127 ? T.coups : p.prog >> 3 === 3 ? T.guitares || T.voix : T.voix); s.pan.value = p.prog > 127 ? 0 : cote(i); s.connect(g); s.volume = g.gain; return s; });
   }
 
   if (racine.document) document.addEventListener('visibilitychange', () => { if (actif && actif.joue && !actif.pause) actif.prevoir(); });
@@ -821,8 +850,8 @@
       actif = this;
       sono(this.M.studio); if (seul !== null) session(seul === true); ctx.resume(); this.couper();
       this.pos = this.boucle ? this.pos % this.M.L : this.pos >= this.M.L ? 0 : this.pos;
-      const v = gain(ctx, 1, maitre.voix), c = gain(ctx, 1, maitre.coups);
-      this.g = [v, c]; this.bus = lignes(ctx, { voix: v, coups: c }, this.M);
+      const v = gain(ctx, 1, maitre.voix), c = gain(ctx, 1, maitre.coups), u = gain(ctx, 1, maitre.guitares);
+      this.g = [v, c, u]; this.bus = lignes(ctx, { voix: v, coups: c, guitares: u }, this.M);
       // Les vraies prises se lisent une fois ; le départ les attend, douze secondes au plus, sauf si la musique joue déjà.
       const manque = attendre(ctx, this.M, !this.joue && !suite);
       if (manque && !this.joue && !suite) {
@@ -960,7 +989,7 @@
         return b;
       };
       const L = this.lecteur, tete = f('div', 'mm-tete'), marque = f('span', 'mm-marque'), barre = f('i', '', '|');
-      marque.append('md', barre, 'mix'); marque.setAttribute('translate', 'no');
+      marque.append('md', barre, 'mix', f('small', 'mm-version', VERSION)); marque.setAttribute('translate', 'no');
       this.tempo = f('span', 'mm-tempo');
       this.jouer = bouton('mm-jouer', dire('Écouter'), () => L.joue ? L.arreter() : L.partir());
       const icone = this.icone = (b, mot, trait) => { b.title = dire(mot); b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="' + trait + '"/></svg>'; };
@@ -1026,7 +1055,7 @@
     }
     taille() {
       const n = Math.max(1, this.lecteur.M.pistes.length), r = Math.min(3, racine.devicePixelRatio || 1);
-      this.W = this.bande.clientWidth || 640; this.el.classList.toggle('mm-etroit', this.W < 490); this.el.classList.toggle('mm-mini', this.W < 325);   // cinq boutons : le nom laisse sa place
+      this.W = this.bande.clientWidth || 640; this.el.classList.toggle('mm-etroit', this.W < 518); this.el.classList.toggle('mm-mini', this.W < 325);   // cinq boutons : le nom laisse sa place
       this.pas = Math.min(46, Math.max(26, this.W / 22)); this.LH = Math.round(Math.min(84, Math.max(50, 420 / n))); this.H = 24 + n * this.LH + 38;
       this.toile.width = Math.round(this.W * r); this.toile.height = Math.round(this.H * r); this.toile.style.height = this.H + 'px';
       this.g.setTransform(r, 0, 0, r, 0, 0); this.r = r;
@@ -1360,7 +1389,7 @@
 .okia-mdmix button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .mm-tete { display: flex; align-items: stretch; background: #ECE6D6; color: #0E0E0D; }
 .mm-marque, .mm-tempo { display: flex; align-items: center; padding: 3px 14px 0; font: 700 34px/1 "DIN Condensed", "Haettenschweiler", "Impact", "Arial Narrow", sans-serif; }
-.mm-marque i { font-style: normal; color: #FF2E17; padding: 0 1px; } .mm-tempo { font-size: 26px; margin-right: auto; white-space: nowrap; } .mm-marque + .mm-tempo { padding-left: 4px; }
+.mm-marque i { font-style: normal; color: #FF2E17; padding: 0 1px; } .mm-version { align-self: flex-end; margin: 0 0 11px 4px; font: 600 11px/1 -apple-system, system-ui, sans-serif; color: #5F594B; } .mm-tempo { font-size: 26px; margin-right: auto; white-space: nowrap; } .mm-marque + .mm-tempo { padding-left: 4px; }
 .okia-code-tete + .okia-mdmix { margin-top: 0; } .okia-code-tete + .okia-mdmix .mm-marque { display: none; } .okia-code-tete + .okia-mdmix .mm-tempo { padding-left: 14px; }
 .okia-mdmix .mm-tete button { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0 11px; background: transparent; color: #0E0E0D; }
 .okia-mdmix .mm-tete .mm-jouer { background: #FF2E17; color: #0E0E0D; min-width: 104px; padding-top: 4px; font-size: 25px; }
@@ -1444,7 +1473,7 @@
     return '```mdmix 126\n08|' + m.join('|') + '|\n20|' + m.map((_, i) => i % 2 ? 'ddddcccc' : 'aaaaaaaa').join('|') + '|\n80|' + m.map(() => 'b-tsb-ts').join('|') + '|\n```';
   }
 
-  const MDMIX = racine.MDMIX = { lire, habiller, hauteur, colorer, planche, image, poser, chanter, sonner, frapper, table, lignes, poserNotes, preparer, expliquer, nomDe, dire,
+  const MDMIX = racine.MDMIX = { version: VERSION, lire, habiller, hauteur, colorer, planche, image, poser, chanter, sonner, frapper, table, lignes, poserNotes, preparer, expliquer, nomDe, dire,
     RECETTES, TAMBOURS, STUDIO, INSTRUMENTS, attendre, tableStudio, wav, midi, titreDe, TEINTES, Lecteur, demarrer, eveiller, langue: null, dossier: null, livrer: typeof document === 'undefined' || dansUneApp() ? null : telecharger, copier, tenir() {}, arreter() { if (actif) actif.arreter(); }, joue: () => !!actif };
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) MDMIX.arreter(); });
   if (typeof module !== 'undefined' && module.exports) module.exports = MDMIX;
