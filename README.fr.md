@@ -53,6 +53,7 @@ Un chiffre de 0 à 9 vaut jusqu’au suivant : 0 se tait, 7 est la normale, 9 po
 |---|---|---|
 | [Basse et batterie](examples/bass-and-drums.md) | Le plus petit morceau qui en est déjà un | [Écouter](https://ok-ia.ch/mdviewerweb?lang=fr#md=U1ZwSiwuVkjMS1FIKSrNLebiSkhIyE3JzaxQMDQy4zIyqEmEAijDObmGy8KgJkm3pBiEIYwkIAOkkQsA) |
 | [De loin, puis plus rien](examples/volume.md) | Le volume d’une piste, et celui du morceau entier | [Écouter](https://ok-ia.ch/mdviewerweb?lang=fr#md=bY_LCgIxDEX3-YoLbhVqEXFA3Agu9RfazgxWaWZACyrk450-xIUeCDkkBG5mONgb7MO-5oi-H3Aeh57IGMMdX55Y6jUBgsof2RW0kFZiK1X2rXQT7cR3RRslbhHvqYq4j-RJdDEf0EqJ9_BXeGQ5JWEGj2BICAhHBEjKp7cFqb2R5idoeore) |
+| [Majeur ou mineur ?](examples/major-or-minor.fr.md) | Une leçon en deux mesures, où une seule lettre change | [Écouter](https://ok-ia.ch/mdviewerweb?lang=fr#md=VVBLTsQwDN3nFJbYTqIOHGA2XcIGwb4htTpBSdzJB43QHAix4BK9GHahGs3C1vOLn_PsO3iy79gyUIPok6CDUj22M0QsLWPZQUCIy3dEmL1NZOA1IRRsTAesNSO4o00T7oD7IVgYWe2XLxYEPyU0Sg3DEMfoz7DvOii1jZ5U112c1lriCoRFBhKXnlO_sRMDiSuQqUrtDfQ2FTg1DGJ0NS0ubrzpqtfng7o38Gj_mz-oFZhttstPhTlw4YL1mTcJW8vKFopvWcQPBl6ouSN-ylESRd71duPZl8qZ_i7hqM2YDTyjo5TkG00JMDkSj1hW4XZonv8L) |
 | [Cave, 4 heures](examples/cellar-4-am.md) | Six pistes d’usine, sales et rapides | [Écouter](https://ok-ia.ch/mdviewerweb?lang=fr#md=zZZNbsIwEIX3PsVI3daIv5IisamIewE4ACa2S1FQpMaKWMzh64mdQmgprmpVHedJX54meRMni9zBUpelfLuHKcjBYcDYZrM5qMPrEcbZjD0OcQsApP8ArhBCfQd_Ms_Wz8Pmw6iZAGog3QL7K7DWrtdou9Ae2BbaDtdzuqpuoU7v2BCGbJwhSClJAZay5-SQFzJdjzGGFEA60FqTPIgXEffOYrKUUqQARp2lf2TJJ0k6f4rOEUKQkI0iZ4oAyQFIV5ycFxyNOzO9Hu3OdOcIrnlclrst6YrTZinFgXTqMS5aa36WFTYWMM9zKIoCTo4IhWw6i5ppt6vo2AfYl5fOqkq21zFZTdXUTscOVpdO5Dy7xi_cN35h2fiFq8ovZJFzjxe-cHENsmR7NLqZNcdZoqxJRBabPCd7tmTfEfeFvIPqKydZVt-pPjns_2zNj76jLFHWQ0QP_Syxdw) |
 | [Salon](examples/salon.md) | Onze pistes, de vrais instruments | [Écouter](https://ok-ia.ch/mdviewerweb?lang=fr#md=7VhbboMwEPz3KVbqtyWStFEq5Ra9AA8rgPEjECr1Yw_fdamrtiYRopZC2zhMmDjDyOyOHJE7eMqUNYylaaqFrl9gnezg1D-L2rJdgvA-fkpyeusBciK5I3Nmjn2_OJ-YNTrB8DpPikkasTAftl5Fq1HGeQZZBnjg3B2ABecFFAVgybk7xjSCcwFCXNRc14clCVZ8GE43EOlJ6UmoaSZo5vnE6lms9bBkjRIUWAJWIEETUIGBloA1NHRqYESj6XNHuKSZ5xOrRrHW42oUa03LI5Zi8Ea0J60nxpNQ033TsNVjvGxLZRUBD5XUkoBSmdYQsKwb0xBGNI22nSVc0lzXh9G9PfzZHMUhbJMsbk0y2FCVJ3Ww-35o9ATNPB-Xo83CarTZDwP358gWt_88Ryposgl-mEONnaCZ53PL0e_MkQ22hjYIQqjpJmjm-dxyNCFH96tF5qjlduik9v0_0dzX_rc0h73_qvt81THmM437v4S9Ag) |
 | [Studio](examples/studio.md) | Les machines de l’usine, prises du côté propre | [Écouter](https://ok-ia.ch/mdviewerweb?lang=fr#md=7ZXPasMwDMbvfgrBzoI2rGV9ju0B3DTkv-2UZbCDHr6y47BDYBjigzFxEPpFFh9E_oLf4HP-qTojhJRSVar7heL9JG4nAr_2QhkVSqtcplCJOaOYMO-Eaf6KphNzRt-wPLvgkZ5Oij6qEtMRRbwZ3RHBhoc7UM1gw0MN9GCw4YFPqWGw4aFJT0ecb9TCCIaDni4ZloAeFAcZlxRQzxt66dEOqYGB0wA0ucSVXHVE8UEtLotwhXpTaQIqueoI_kcuCd5rKYH1UR9wAtueLqAnD53DR2E-GgOmu-0ZAnry0Dl8FOCjyznbb1s8YpA0J_tCarUGwIg9tquPNNLTJd6a_no0DmhnxHE9zPK_j6SU4gU) |
@@ -88,6 +89,16 @@ Trois prompts à copier ; les deux premiers contiennent les règles :
 - **[Composer un morceau](prompts/compose.fr.md)** : la demande qui a donné « Cave, 4 heures ».
 - **[D’une vidéo à md|mix](prompts/from-a-video.fr.md)** : joignez une vidéo, recevez un arrangement de sa musique.
 - **[La musique d’un rapport](prompts/from-a-report.fr.md)** : une piste par thème, et une fin comme celle du texte.
+
+### Dans un article
+
+Un texte sur la musique parle de sons que le lecteur n’entend pas. Ici, l’exemple joue au milieu de l’explication. [Krautrock : ce qui change quand le rythme reste](https://ok-ia.ch/mdviewerweb?lang=fr&doc=/mdviewer/exemples/krautrock.md) est un article écrit par un assistant, Codex, et traduit en anglais par un autre, dot, avec trois petites études originales à écouter en lisant.
+
+### Pour apprendre et enseigner
+
+On peut suivre un morceau sans connaître le solfège. [Majeur ou mineur ?](examples/major-or-minor.fr.md) est une leçon en deux mesures, avec trois questions. On coupe une piste pour suivre les autres, on compte les signes pour voir un rythme, on change une lettre et on réécoute.
+
+Écoutez une leçon avant de la donner : une IA peut se tromper de note. Et md|mix n’apprend pas à lire une portée.
 
 ### Dans une page web
 

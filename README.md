@@ -53,6 +53,7 @@ A digit from 0 to 9 holds until the next one: 0 is silent, 7 is normal, 9 pushes
 |---|---|---|
 | [Bass and drums](examples/bass-and-drums.md) | The smallest piece that already sounds like one | [Listen](https://ok-ia.ch/mdviewerweb?lang=en#md=U1ZwSiwuVkjMS1FIKSrNLebiSkhIyE3JzaxQMDQy4zIyqEmEAijDObmGy8KgJkm3pBiEIYwkIAOkkQsA) |
 | [Far away, then gone](examples/volume.md) | Volume, for one track and for the whole piece | [Listen](https://ok-ia.ch/mdviewerweb?lang=en#md=bY_LCgIxDEX3-YoLbhVqEXFA3Agu9RfazgxWaWZACyrk450-xIUeCDkkBG5mONgb7MO-5oi-H3Aeh57IGMMdX55Y6jUBgsof2RW0kFZiK1X2rXQT7cR3RRslbhHvqYq4j-RJdDEf0EqJ9_BXeGQ5JWEGj2BICAhHBEjKp7cFqb2R5idoeore) |
+| [Major or minor?](examples/major-or-minor.md) | A lesson in two bars, where one letter changes | [Listen](https://ok-ia.ch/mdviewerweb?lang=en#md=VVDLasMwELzrKwZ6jYXTfoAPzaWH0kugVyvS1lYj7xpJxg3k4yu5j7SgWYZlNMzOHZ7Nu0SUN3mW2Cl1XAUnE9MOeSQkMxFmb1g0XjhcIEwIlDNF2NHwQEUo_KUlK-wQPJNWqu_7yU3-A_u2RcqL86La9mqbpqm4kbqlQiquhzIOP9uhkIobqa5K7TWeGOvo7VijwgmlLcG_YJ2613jdRDV0koVdwin6YayiLLjIsoMpkddflTPxTKWGB42jmTdTrhXI298TczT2XB2SD8SW4LPGo-HqWG71ISBTHeVL_u4TZjYxd-oT) |
 | [Cellar, 4 a.m.](examples/cellar-4-am.md) | Six tracks of dirty, fast factory sounds | [Listen](https://ok-ia.ch/mdviewerweb?lang=en#md=zZZNbsIwEIX3PsVI3daIv5IisamIewE4ACa2S1FQpMaKWMzh64mdQmgprmpVHedJX54meRMni9zBUpelfLuHKcjBYcDYZrM5qMPrEcbZjD0OcQsApP8ArhBCfQd_Ms_Wz8Pmw6iZAGog3QL7K7DWrtdou9Ae2BbaDtdzuqpuoU7v2BCGbJwhSClJAZay5-SQFzJdjzGGFEA60FqTPIgXEffOYrKUUqQARp2lf2TJJ0k6f4rOEUKQkI0iZ4oAyQFIV5ycFxyNOzO9Hu3OdOcIrnlclrst6YrTZinFgXTqMS5aa36WFTYWMM9zKIoCTo4IhWw6i5ppt6vo2AfYl5fOqkq21zFZTdXUTscOVpdO5Dy7xi_cN35h2fiFq8ovZJFzjxe-cHENsmR7NLqZNcdZoqxJRBabPCd7tmTfEfeFvIPqKydZVt-pPjns_2zNj76jLFHWQ0QP_Syxdw) |
 | [Salon](examples/salon.md) | Eleven tracks, real instruments | [Listen](https://ok-ia.ch/mdviewerweb?lang=en#md=7VhbboMwEPz3KVbqtyWStFEq5Ra9AA8rgPEjECr1Yw_fdamrtiYRopZC2zhMmDjDyOyOHJE7eMqUNYylaaqFrl9gnezg1D-L2rJdgvA-fkpyeusBciK5I3Nmjn2_OJ-YNTrB8DpPikkasTAftl5Fq1HGeQZZBnjg3B2ABecFFAVgybk7xjSCcwFCXNRc14clCVZ8GE43EOlJ6UmoaSZo5vnE6lms9bBkjRIUWAJWIEETUIGBloA1NHRqYESj6XNHuKSZ5xOrRrHW42oUa03LI5Zi8Ea0J60nxpNQ033TsNVjvGxLZRUBD5XUkoBSmdYQsKwb0xBGNI22nSVc0lzXh9G9PfzZHMUhbJMsbk0y2FCVJ3Ww-35o9ATNPB-Xo83CarTZDwP358gWt_88Ryposgl-mEONnaCZ53PL0e_MkQ22hjYIQqjpJmjm-dxyNCFH96tF5qjlduik9v0_0dzX_rc0h73_qvt81THmM437v4S9Ag) |
 | [Studio](examples/studio.md) | The factory machines, from their clean side | [Listen](https://ok-ia.ch/mdviewerweb?lang=en#md=7ZXPasMwDMbvfgrBzoI2rGV9ju0B3DTkv-2UZbCDHr6y47BDYBjigzFxEPpFFh9E_oLf4HP-qTojhJRSVar7heL9JG4nAr_2QhkVSqtcplCJOaOYMO-Eaf6KphNzRt-wPLvgkZ5Oij6qEtMRRbwZ3RHBhoc7UM1gw0MN9GCw4YFPqWGw4aFJT0ecb9TCCIaDni4ZloAeFAcZlxRQzxt66dEOqYGB0wA0ucSVXHVE8UEtLotwhXpTaQIqueoI_kcuCd5rKYH1UR9wAtueLqAnD53DR2E-GgOmu-0ZAnry0Dl8FOCjyznbb1s8YpA0J_tCarUGwIg9tquPNNLTJd6a_no0DmhnxHE9zPK_j6SU4gU) |
@@ -88,6 +89,16 @@ Three prompts to copy; the first two hold the rules:
 - **[Compose a piece](prompts/compose.md)**: the request that gave “Cellar, 4 a.m.”
 - **[From a video to md|mix](prompts/from-a-video.md)**: attach a video, get an arrangement of its music.
 - **[The music of a report](prompts/from-a-report.md)**: one track per theme, and an ending like the text's.
+
+### In an article
+
+A text about music describes sounds its reader cannot hear. Here the example plays in the middle of the explanation. [Krautrock: what changes when the rhythm stays the same](https://ok-ia.ch/mdviewerweb?lang=en&doc=/mdviewer/exemples/krautrock-en.md) is an article written by an assistant, Codex, and translated by another, dot, with three short original studies to play as you read.
+
+### To learn and to teach
+
+You can follow a piece without knowing how to read music. [Major or minor?](examples/major-or-minor.md) is a lesson in two bars, with three questions. Mute a track to follow the others, count the characters to see a rhythm, change a letter and listen again.
+
+Listen to a lesson before you hand it out: an AI can get a note wrong. And md|mix does not teach how to read a staff.
 
 ### In a web page
 
