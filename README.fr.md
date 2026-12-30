@@ -24,7 +24,7 @@ C’est un morceau entier : une basse machine, une batterie d’usine, deux mesu
 
 <p align="center"><img src="images/player.png" width="760" alt="Le lecteur de md|mix : six pistes de couleur défilent devant une tête de lecture rouge, avec l’onde du son et le texte du morceau en dessous."></p>
 
-Ce dépôt contient le format, le lecteur ([`mdmix.js`](mdmix.js), un seul fichier, sans bibliothèque ni réseau) et 23 instruments enregistrés. Il vient d’[OK-ia md Viewer](https://ok-ia.ch/mdviewer/), où md|mix arrive avec la version 1.9, actuellement en test. [md Viewer for Web](https://ok-ia.ch/mdviewerweb?lang=fr) le joue déjà dans un navigateur.
+Ce dépôt contient le format, le lecteur ([`mdmix.js`](mdmix.js), un seul fichier, sans bibliothèque ni réseau) et 25 instruments enregistrés, dont deux voix. Il vient d’[OK-ia md Viewer](https://ok-ia.ch/mdviewer/), où md|mix arrive avec la version 1.9, actuellement en test. [md Viewer for Web](https://ok-ia.ch/mdviewerweb?lang=fr) le joue déjà dans un navigateur.
 
 ## Le langage en cinq règles
 
@@ -174,7 +174,7 @@ Les mots d’une recette sont expliqués en tête de la partie 2 de `mdmix.js`. 
 
 **Avec `studio`**, des enregistrements jouent, chaque instrument à quelques hauteurs ; le lecteur prend le plus proche et le fait tourner un peu plus vite ou un peu moins vite. Les basses, l’orgue et la batterie restent calculés.
 
-**Le nombre après le logo** est la version du moteur, aussi dans `MDMIX.version`. Il monte quand un morceau ne sonne plus pareil. La version 2.0 rééquilibre le groupe : une grosse caisse qui ne couvre plus tout, des guitares plus pleines, une corde pincée dans la basse machine. Le texte des morceaux n’a pas changé.
+**Le nombre après le logo** est la version du moteur, aussi dans `MDMIX.version`. Il monte quand un morceau ne sonne plus pareil. La version 2.0 rééquilibre le groupe : une grosse caisse qui ne couvre plus tout, des guitares plus pleines, une corde pincée dans la basse machine. Le texte des morceaux n’a pas changé. La version 2.1 ajoute deux vraies voix, une femme et un homme, avec `studio`.
 
 ## Ce que md|mix ne fait pas
 
@@ -204,6 +204,6 @@ Il reste petit exprès. Pour des partitions à imprimer, voyez [abcjs](https://g
 
 Le programme, le format, les exemples et les prompts sont sous [licence MIT](LICENSE) : vous pouvez les utiliser, les modifier et les vendre, en gardant la mention de licence. Vous pouvez aussi écrire votre propre lecteur.
 
-Les enregistrements de `mdmix-sons/` gardent la licence de leur source : CC0, sauf le piano électrique, de Jeffrey Learman, sous CC BY 4.0. Merci à Versilian Studios, FreePats, Karoryfer Samples et Jeffrey Learman, qui les offrent à tous : [le détail](mdmix-sons/README.md).
+Les enregistrements de `mdmix-sons/` gardent la licence de leur source : CC0, sauf le piano électrique, de Jeffrey Learman, et la voix de femme, tirée de VocalSet, de Julia Wilkins, Prem Seetharaman, Alison Wahl et Bryan Pardo, tous deux sous CC BY 4.0. Merci à eux, ainsi qu’à Versilian Studios, FreePats et Karoryfer Samples, qui les offrent à tous : [le détail](mdmix-sons/README.md).
 
 Fait par [OK-ia](https://ok-ia.ch).

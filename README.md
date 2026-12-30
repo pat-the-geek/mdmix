@@ -24,7 +24,7 @@ That is a whole piece: a machine bass, factory drums, two bars in a loop. [Play 
 
 <p align="center"><img src="images/player.png" width="760" alt="The md|mix player: six coloured tracks scroll past a red play head, with the sound wave and the text of the piece underneath."></p>
 
-This repository holds the format, the player ([`mdmix.js`](mdmix.js), one file, no library, no network) and 23 recorded instruments. It comes from [OK-ia md Viewer](https://ok-ia.ch/mdviewer/), where md|mix arrives with version 1.9, now in testing. [md Viewer for Web](https://ok-ia.ch/mdviewerweb?lang=en) already plays it in any browser.
+This repository holds the format, the player ([`mdmix.js`](mdmix.js), one file, no library, no network) and 25 recorded instruments, two of them singers. It comes from [OK-ia md Viewer](https://ok-ia.ch/mdviewer/), where md|mix arrives with version 1.9, now in testing. [md Viewer for Web](https://ok-ia.ch/mdviewerweb?lang=en) already plays it in any browser.
 
 ## The language in five rules
 
@@ -174,7 +174,7 @@ The words of a recipe are French, and explained at the top of section 2 of `mdmi
 
 **With `studio`**, recordings play, each instrument at a few pitches; the player takes the closest one and runs it a little faster or slower. The basses, the organ and the drums are still computed.
 
-**The number after the logo** is the version of the engine, also in `MDMIX.version`. It goes up when a piece no longer sounds the same. Version 2.0 gives the band its balance back: a kick that no longer covers everything, fuller guitars, a plucked string inside the machine bass. The text of the pieces has not changed.
+**The number after the logo** is the version of the engine, also in `MDMIX.version`. It goes up when a piece no longer sounds the same. Version 2.0 gives the band its balance back: a kick that no longer covers everything, fuller guitars, a plucked string inside the machine bass. The text of the pieces has not changed. Version 2.1 adds two real voices, a woman and a man, with `studio`.
 
 ## What md|mix does not do
 
@@ -204,6 +204,6 @@ It is kept small on purpose. For printed scores, look at [abcjs](https://github.
 
 The program, the format, the examples and the prompts are under the [MIT licence](LICENSE): use them, change them, sell them, as long as you keep the notice. You may also write your own player.
 
-The recordings in `mdmix-sons/` keep the licence of their source: CC0, except the electric piano, by Jeffrey Learman, under CC BY 4.0. Thanks to Versilian Studios, FreePats, Karoryfer Samples and Jeffrey Learman, who offer them to everyone: [details](mdmix-sons/README.md).
+The recordings in `mdmix-sons/` keep the licence of their source: CC0, except the electric piano, by Jeffrey Learman, and the female voice, from VocalSet by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo, both under CC BY 4.0. Thanks to them, and to Versilian Studios, FreePats and Karoryfer Samples, who offer them to everyone: [details](mdmix-sons/README.md).
 
 Made by [OK-ia](https://ok-ia.ch).

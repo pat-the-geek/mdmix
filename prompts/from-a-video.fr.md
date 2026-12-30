@@ -37,7 +37,7 @@ EXEMPLE
 ```
 
 DE VRAIS INSTRUMENTS
-Pour une musique douce, acoustique ou classique, écris studio après le tempo : ```mdmix 90 studio. Les codes sont alors les numéros du General MIDI, en hexadécimal depuis 00 : 00 piano, 18 guitare acoustique, 1A guitare claire, 1D guitare saturée, 20 contrebasse, 21 basse, 28 violons, 30 orchestre à cordes, 34 chœur, 38 trompette, 40 saxophone, 48 flûte, 80 batterie.
+Pour une musique douce, acoustique ou classique, écris studio après le tempo : ```mdmix 90 studio. Les codes sont alors les numéros du General MIDI, en hexadécimal depuis 00 : 00 piano, 18 guitare acoustique, 1A guitare claire, 1D guitare saturée, 20 contrebasse, 21 basse, 28 violons, 30 orchestre à cordes, 34 chœur, 35 voix de femme, 36 voix d'homme, 38 trompette, 40 saxophone, 48 flûte, 80 batterie.
 
 CE QUE JE VEUX
 - Trouve d'abord le tempo de la vidéo, et écris-le sur la première ligne.

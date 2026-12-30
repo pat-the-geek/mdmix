@@ -11,7 +11,9 @@ Ces enregistrements ne sont **pas** sous la licence MIT du programme : chaque fi
 | [FreePats](https://freepats.zenvoid.org) | `claire` `saturee` (electric guitars) `choeur` `solo` `nappe` `nappeclaire` (synthesizers) | CC0 |
 | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar), Karoryfer Samples | `acoustique` | CC0 |
 | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d), Jeffrey Learman | `rhodes` (electric piano) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| [Legato Vocal Tutorial](https://github.com/sfzinstruments/legato_vocal_tutorial), Karoryfer Samples | `homme` (male voice) | CC0 |
+| [VocalSet](https://zenodo.org/records/1442513), Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo | `femme` (female voice; its pitch was straightened) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 
-If you ship `rhodes.js`, keep the credit to Jeffrey Learman. · Si vous distribuez `rhodes.js`, gardez le crédit de Jeffrey Learman.
+If you ship `rhodes.js` or `femme.js`, keep the credit to their authors. · Si vous distribuez `rhodes.js` ou `femme.js`, gardez le crédit de leurs auteurs.
 
 Our thanks to the musicians and developers who recorded these instruments and offer them to everyone. · Merci aux musiciens et aux développeurs qui ont enregistré ces instruments et les offrent à tous.

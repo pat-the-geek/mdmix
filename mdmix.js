@@ -22,6 +22,9 @@
      trompette, trombone, flûte.
    · FreePats, CC0 (https://freepats.zenvoid.org) : guitares claire et saturée, chœur, synthé solo, nappes.
    · Shinyguitar, Karoryfer Samples, CC0 (https://github.com/sfzinstruments/karoryfer.shinyguitar) : guitare acoustique.
+   · Legato Vocal Tutorial, Karoryfer Samples, CC0 (https://github.com/sfzinstruments/legato_vocal_tutorial) : voix d'homme.
+   · Voix de femme : d'après VocalSet, de Julia Wilkins, Prem Seetharaman, Alison Wahl et Bryan Pardo, CC BY 4.0
+     (https://zenodo.org/records/1442513). La hauteur de chaque note a été redressée ; le vibrato est ajouté par ce programme.
    · Piano électrique : d'après jRhodes3d, de Jeffrey Learman, CC BY 4.0 (https://github.com/sfzinstruments/jlearman.jRhodes3d,
      https://creativecommons.org/licenses/by/4.0).
 
@@ -134,7 +137,7 @@
 
   // La version du moteur, écrite après le logo. Elle monte quand un morceau ne sonne plus pareil : 2.0 rééquilibre le groupe
   // (graves, guitares à part, vraie corde dans la basse, pièces courtes).
-  const VERSION = '2.0';
+  const VERSION = '2.1';
 
   // ═══ 2. LES SONS — des recettes, pas des enregistrements ═══════════════════
   /* Une recette :
@@ -547,6 +550,9 @@
     { de: 0x2E, nom: 'Harpe', banque: 'harpe', prise: 'harpe', voile: [6000, 0], fin: .7, n: 1.6 },
     { de: 0x30, nom: 'Orchestre à cordes', banque: 'cordes', prise: 'cordes', tourne: true, voile: [3200, 600], ouvre: [.4, .16], attaque: .13, fin: .4, n: 1.9 },
     { de: 0x34, nom: 'Chœur', banque: 'choeur', prise: 'choeur', tourne: true, voile: [4800, 0], attaque: .14, fin: .35, n: 1.7 },
+    { de: 0x35, nom: 'Voix de femme', banque: 'femme', prise: 'choeur', tourne: true, voile: [4800, 0], attaque: .06, fin: .14, vibrato: [5.6, 34, .22], n: 1.7, b: 1.3 },
+    { de: 0x36, nom: 'Voix d’homme', banque: 'homme', monte: -1, octave: -1, prise: 'choeur', tourne: true, voile: [4800, 0], attaque: .06, fin: .14, vibrato: [5.1, 26, .28], n: 1.7, b: 1.2 },
+    { de: 0x37, nom: 'Chœur', banque: 'choeur', prise: 'choeur', tourne: true, voile: [4800, 0], attaque: .14, fin: .35, n: 1.7 },
     { de: 0x38, nom: 'Trompette', banque: 'trompette', prise: 'cuivres', tourne: true, voile: [2600, 650], ouvre: [.16, .045], attaque: .025, fin: .09, n: 1.9 },
     { de: 0x39, nom: 'Trombone', banque: 'trombone', prise: 'cuivres', tourne: true, voile: [2600, 650], ouvre: [.16, .045], attaque: .025, fin: .09, n: 1.9 },
     { de: 0x3D, nom: 'Cuivres', banque: 'cuivres', prise: 'cuivres', tourne: true, voile: [2600, 650], ouvre: [.16, .045], attaque: .025, fin: .09, n: 1.9 },
@@ -741,6 +747,11 @@
     let fin = Math.max(juste + duree * .98, t + a); if (!P[3]) fin = Math.min(fin, t + (P[2] - saut) / v);
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(niv, t + a); e.gain.setValueAtTime(niv, fin); e.gain.setTargetAtTime(0, fin, I.fin / 3);
     o.buffer = R.b; o.playbackRate.value = v; o.connect(filtrer(x, 'lowpass', Math.min(17000, 6500 + 11000 * appui), .5, e));
+    // Une voix ne tremble pas tout de suite : le vibrato entre après l'attaque, et jamais deux fois à la même vitesse.
+    if (I.vibrato && fin - t > I.vibrato[2] + .1) {
+      const w = x.createOscillator(), g = gain(x, 0, o.playbackRate), t1 = t + I.vibrato[2], arret = fin + I.fin * 3 + .05; w.frequency.value = I.vibrato[0] * (.94 + sort() * .12); w.connect(g);
+      g.gain.setValueAtTime(0, t1); g.gain.linearRampToValueAtTime(v * I.vibrato[1] * Math.LN2 / 1200, t1 + .35); w.start(t1); w.stop(arret);
+    }
     if (P[3]) { o.loop = true; o.loopStart = debut - saut + P[3]; o.loopEnd = debut - saut + P[4]; o.start(t, debut); o.stop(fin + I.fin * 3 + .05); } else o.start(t, debut, Math.min(P[2] - saut, (fin - t + I.fin * 3 + .05) * v));
     return true;
   }
@@ -1355,6 +1366,8 @@
     'Pizzicato': 'Pizzicato|Pizzicato|Pizzicato|Pizzicato|ピチカート|피치카토|拨弦|Pizzicato|Pizzicato|Пиццикато|Піцикато|Pizzicato|Pizzicato|पिज़िकाटो',
     'Harpe': 'Harp|Harfe|Arpa|Arpa|ハープ|하프|竖琴|Harpa|Harp|Арфа|Арфа|Arp|Đàn hạc|हार्प',
     'Orchestre à cordes': 'String orchestra|Streichorchester|Orquesta de cuerda|Orchestra d’archi|弦楽合奏|현악 합주|弦乐团|Orquestra de cordas|Strijkorkest|Струнный оркестр|Струнний оркестр|Yaylı orkestra|Dàn dây|तार-वाद्य समूह',
+    'Voix de femme': 'Female voice|Frauenstimme|Voz de mujer|Voce femminile|女声|여성 목소리|女声|Voz feminina|Vrouwenstem|Женский голос|Жіночий голос|Kadın sesi|Giọng nữ|महिला की आवाज़',
+    'Voix d’homme': 'Male voice|Männerstimme|Voz de hombre|Voce maschile|男声|남성 목소리|男声|Voz masculina|Mannenstem|Мужской голос|Чоловічий голос|Erkek sesi|Giọng nam|पुरुष की आवाज़',
     'Chœur': 'Choir|Chor|Coro|Coro|合唱|합창|合唱|Coro|Koor|Хор|Хор|Koro|Hợp xướng|कोरस',
     'Trompette': 'Trumpet|Trompete|Trompeta|Tromba|トランペット|트럼펫|小号|Trompete|Trompet|Труба|Труба|Trompet|Kèn trumpet|ट्रम्पेट',
     'Trombone': 'Trombone|Posaune|Trombón|Trombone|トロンボーン|트롬본|长号|Trombone|Trombone|Тромбон|Тромбон|Trombon|Kèn trombone|ट्रॉम्बोन',

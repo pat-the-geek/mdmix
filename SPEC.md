@@ -140,7 +140,9 @@ The codes are the General MIDI programs, in hexadecimal **from 00**, each family
 | `2D` | Pizzicato |
 | `2E`–`2F` | Harp |
 | `30`–`33` | String orchestra |
-| `34`–`37` | Choir |
+| `34`, `37` | Choir |
+| `35` | Female voice, singing "ah" |
+| `36` | Male voice, singing "ah", an octave below what is written |
 | `38` | Trumpet |
 | `39`–`3C` | Trombone |
 | `3D`–`3F` | Brass |

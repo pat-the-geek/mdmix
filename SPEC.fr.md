@@ -140,7 +140,9 @@ Les codes sont les programmes du General MIDI, en hexadécimal **à partir de 00
 | `2D` | Pizzicato |
 | `2E`–`2F` | Harpe |
 | `30`–`33` | Orchestre à cordes |
-| `34`–`37` | Chœur |
+| `34`, `37` | Chœur |
+| `35` | Voix de femme, sur « a » |
+| `36` | Voix d’homme, sur « a », une octave sous ce qui est écrit |
 | `38` | Trompette |
 | `39`–`3C` | Trombone |
 | `3D`–`3F` | Cuivres |

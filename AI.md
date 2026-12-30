@@ -40,7 +40,7 @@ Without any other word after the tempo, the sounds are industrial and computed. 
 
 For soft, acoustic or classical music, write `studio` after the tempo: ```` ```mdmix 90 studio ````. The codes are then the General MIDI programs, in hexadecimal, counted from 00:
 
-`00` piano · `04` electric piano · `08` glockenspiel · `0B` vibraphone · `0C` marimba · `10` organ · `13` church organ · `18` acoustic guitar · `1A` clean guitar · `1D` distorted guitar · `20` double bass · `21` bass · `26` synth bass · `28` violins · `2D` pizzicato · `2E` harp · `30` string orchestra · `34` choir · `38` trumpet · `39` trombone · `3D` brass · `40` saxophone · `48` flute · `50` lead synth · `58` pad · `68` zither · `6C` kalimba
+`00` piano · `04` electric piano · `08` glockenspiel · `0B` vibraphone · `0C` marimba · `10` organ · `13` church organ · `18` acoustic guitar · `1A` clean guitar · `1D` distorted guitar · `20` double bass · `21` bass · `26` synth bass · `28` violins · `2D` pizzicato · `2E` harp · `30` string orchestra · `34` choir · `35` female voice (sings "ah", no words, at ease from `j` to `z`) · `36` male voice ("ah" too, sounds an octave below what is written) · `38` trumpet · `39` trombone · `3D` brass · `40` saxophone · `48` flute · `50` lead synth · `58` pad · `68` zither · `6C` kalimba
 
 ## Drums
 

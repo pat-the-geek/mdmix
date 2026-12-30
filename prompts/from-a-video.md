@@ -37,7 +37,7 @@ EXAMPLE
 ```
 
 REAL INSTRUMENTS
-For soft, acoustic or classical music, write studio after the tempo: ```mdmix 90 studio. The codes are then the General MIDI numbers, in hexadecimal from 00: 00 piano, 18 acoustic guitar, 1A clean guitar, 1D distorted guitar, 20 double bass, 21 bass guitar, 28 violins, 30 string orchestra, 34 choir, 38 trumpet, 40 saxophone, 48 flute, 80 drums.
+For soft, acoustic or classical music, write studio after the tempo: ```mdmix 90 studio. The codes are then the General MIDI numbers, in hexadecimal from 00: 00 piano, 18 acoustic guitar, 1A clean guitar, 1D distorted guitar, 20 double bass, 21 bass guitar, 28 violins, 30 string orchestra, 34 choir, 35 female voice, 36 male voice, 38 trumpet, 40 saxophone, 48 flute, 80 drums.
 
 WHAT I WANT
 - First find the tempo of the video, and write it on the first line.
