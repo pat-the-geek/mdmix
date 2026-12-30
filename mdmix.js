@@ -382,6 +382,7 @@
     const I = prog & 256 ? instrument(prog) : null; if (I && (I.prise || I.banque) && (I.prise || rejouer(x, sortie, t, duree, I, h, rang || 0, des((rang || 0) * 53 + h * 7 + prog), tot))) { if (I.prise) interpreter(x, sortie, t, duree, prog, h, rang, tot); return; }
     const R = I || RECETTES[prog >> 3], v = prog & 7, f = 440 * Math.pow(2, (h - 69) / 12 + (R.octave || 0)), place = rang || 0, sort = des(place * 53 + h * 7 + prog);
     const [a, d, s, r] = R.env, fin = Math.max(t + duree * .95, t + a), arret = fin + r * 3 + .03;
+    if (a > .01) t = Math.max(Math.min(t, tot), t - a * .7);   // un son qui monte lentement part en avance : c'est son milieu qui tombe sur le temps
     const haut = .2 * R.n * (.94 + sort() * .1) * (place % 4 === 0 ? 1.1 : 1) * (1 + Math.max(0, 3 - v) * .1);              // le temps fort appuie un peu
     let but = gain(x, 0, sortie);
     const vol = but.gain;
