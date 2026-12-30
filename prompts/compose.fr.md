@@ -1,6 +1,6 @@
 # Composer un morceau
 
-Voici la demande qui a donné [« Cave, 4 heures »](../examples/cellar-4-am.md), remise au propre : les règles, le style, la forme. Collez-la dans l’assistant de votre choix. Il ne redonnera pas les mêmes notes : chaque essai est un autre morceau. Pour changer d’ambiance, réécrivez « Le style » et « Ce que je veux ».
+Voici la demande qui a donné [« Cave, 4 heures »](../examples/cellar-4-am.md), remise au propre : les règles, le style, la forme. La guitare a ensuite été ramenée sur le temps, à l’oreille. Collez cette demande dans l’assistant de votre choix. Il ne redonnera pas les mêmes notes : chaque essai est un autre morceau. Pour changer d’ambiance, réécrivez « Le style » et « Ce que je veux ».
 
 ````text
 Compose un morceau en md|mix, un langage qui écrit la musique avec des lettres. Une machine le jouera tel quel : respecte les règles à la lettre.

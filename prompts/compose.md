@@ -1,6 +1,6 @@
 # Compose a piece
 
-This is the request that gave [Cellar, 4 a.m.](../examples/cellar-4-am.md), tidied up: the rules, the style, the shape. Paste it into the assistant of your choice. It will not give the same notes: every try is another piece. To change the mood, rewrite “The style” and “What I want”.
+This is the request that gave [Cellar, 4 a.m.](../examples/cellar-4-am.md), tidied up: the rules, the style, the shape. The guitar was later moved onto the beat, by ear. Paste the request into the assistant of your choice. It will not give the same notes: every try is another piece. To change the mood, rewrite “The style” and “What I want”.
 
 ````text
 Compose a piece in md|mix, a language that writes music with letters. A machine will play it exactly as written: follow the rules to the letter.
