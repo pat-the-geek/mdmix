@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1236 300" width="1236" height="300" role="img" aria-label="Piano keyboard from A2 to E6: the white keys are the letters a to z, the black keys their capitals.">
+<title>The 26 letters on a piano keyboard, from A2 to E6. Capitals are one semitone higher.</title>
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;text-anchor:middle;font-weight:700}</style>
+<rect width="1236" height="300" fill="#0E0E0D"/>
+<rect x="20" y="20" width="43" height="230" fill="#FF2E17"/><text x="41.5" y="228" font-size="28" fill="#0E0E0D">a</text><text x="41.5" y="278" font-size="15" fill="#FF2E17">A2</text>
+<rect x="66" y="20" width="43" height="230" fill="#ECE6D6"/><text x="87.5" y="228" font-size="28" fill="#0E0E0D">b</text><text x="87.5" y="278" font-size="15" fill="#A8A496">B2</text>
+<rect x="112" y="20" width="43" height="230" fill="#ECE6D6"/><text x="133.5" y="228" font-size="28" fill="#0E0E0D">c</text><text x="133.5" y="278" font-size="15" fill="#A8A496">C3</text>
+<rect x="158" y="20" width="43" height="230" fill="#ECE6D6"/><text x="179.5" y="228" font-size="28" fill="#0E0E0D">d</text><text x="179.5" y="278" font-size="15" fill="#A8A496">D3</text>
+<rect x="204" y="20" width="43" height="230" fill="#ECE6D6"/><text x="225.5" y="228" font-size="28" fill="#0E0E0D">e</text><text x="225.5" y="278" font-size="15" fill="#A8A496">E3</text>
+<rect x="250" y="20" width="43" height="230" fill="#ECE6D6"/><text x="271.5" y="228" font-size="28" fill="#0E0E0D">f</text><text x="271.5" y="278" font-size="15" fill="#A8A496">F3</text>
+<rect x="296" y="20" width="43" height="230" fill="#ECE6D6"/><text x="317.5" y="228" font-size="28" fill="#0E0E0D">g</text><text x="317.5" y="278" font-size="15" fill="#A8A496">G3</text>
+<rect x="342" y="20" width="43" height="230" fill="#FF2E17"/><text x="363.5" y="228" font-size="28" fill="#0E0E0D">h</text><text x="363.5" y="278" font-size="15" fill="#FF2E17">A3</text>
+<rect x="388" y="20" width="43" height="230" fill="#ECE6D6"/><text x="409.5" y="228" font-size="28" fill="#0E0E0D">i</text><text x="409.5" y="278" font-size="15" fill="#A8A496">B3</text>
+<rect x="434" y="20" width="43" height="230" fill="#ECE6D6"/><text x="455.5" y="228" font-size="28" fill="#0E0E0D">j</text><text x="455.5" y="278" font-size="15" fill="#A8A496">C4</text>
+<rect x="480" y="20" width="43" height="230" fill="#ECE6D6"/><text x="501.5" y="228" font-size="28" fill="#0E0E0D">k</text><text x="501.5" y="278" font-size="15" fill="#A8A496">D4</text>
+<rect x="526" y="20" width="43" height="230" fill="#ECE6D6"/><text x="547.5" y="228" font-size="28" fill="#0E0E0D">l</text><text x="547.5" y="278" font-size="15" fill="#A8A496">E4</text>
+<rect x="572" y="20" width="43" height="230" fill="#ECE6D6"/><text x="593.5" y="228" font-size="28" fill="#0E0E0D">m</text><text x="593.5" y="278" font-size="15" fill="#A8A496">F4</text>
+<rect x="618" y="20" width="43" height="230" fill="#ECE6D6"/><text x="639.5" y="228" font-size="28" fill="#0E0E0D">n</text><text x="639.5" y="278" font-size="15" fill="#A8A496">G4</text>
+<rect x="664" y="20" width="43" height="230" fill="#FF2E17"/><text x="685.5" y="228" font-size="28" fill="#0E0E0D">o</text><text x="685.5" y="278" font-size="15" fill="#FF2E17">A4</text>
+<rect x="710" y="20" width="43" height="230" fill="#ECE6D6"/><text x="731.5" y="228" font-size="28" fill="#0E0E0D">p</text><text x="731.5" y="278" font-size="15" fill="#A8A496">B4</text>
+<rect x="756" y="20" width="43" height="230" fill="#ECE6D6"/><text x="777.5" y="228" font-size="28" fill="#0E0E0D">q</text><text x="777.5" y="278" font-size="15" fill="#A8A496">C5</text>
+<rect x="802" y="20" width="43" height="230" fill="#ECE6D6"/><text x="823.5" y="228" font-size="28" fill="#0E0E0D">r</text><text x="823.5" y="278" font-size="15" fill="#A8A496">D5</text>
+<rect x="848" y="20" width="43" height="230" fill="#ECE6D6"/><text x="869.5" y="228" font-size="28" fill="#0E0E0D">s</text><text x="869.5" y="278" font-size="15" fill="#A8A496">E5</text>
+<rect x="894" y="20" width="43" height="230" fill="#ECE6D6"/><text x="915.5" y="228" font-size="28" fill="#0E0E0D">t</text><text x="915.5" y="278" font-size="15" fill="#A8A496">F5</text>
+<rect x="940" y="20" width="43" height="230" fill="#ECE6D6"/><text x="961.5" y="228" font-size="28" fill="#0E0E0D">u</text><text x="961.5" y="278" font-size="15" fill="#A8A496">G5</text>
+<rect x="986" y="20" width="43" height="230" fill="#FF2E17"/><text x="1007.5" y="228" font-size="28" fill="#0E0E0D">v</text><text x="1007.5" y="278" font-size="15" fill="#FF2E17">A5</text>
+<rect x="1032" y="20" width="43" height="230" fill="#ECE6D6"/><text x="1053.5" y="228" font-size="28" fill="#0E0E0D">w</text><text x="1053.5" y="278" font-size="15" fill="#A8A496">B5</text>
+<rect x="1078" y="20" width="43" height="230" fill="#ECE6D6"/><text x="1099.5" y="228" font-size="28" fill="#0E0E0D">x</text><text x="1099.5" y="278" font-size="15" fill="#A8A496">C6</text>
+<rect x="1124" y="20" width="43" height="230" fill="#ECE6D6"/><text x="1145.5" y="228" font-size="28" fill="#0E0E0D">y</text><text x="1145.5" y="278" font-size="15" fill="#A8A496">D6</text>
+<rect x="1170" y="20" width="43" height="230" fill="#ECE6D6"/><text x="1191.5" y="228" font-size="28" fill="#0E0E0D">z</text><text x="1191.5" y="278" font-size="15" fill="#A8A496">E6</text>
+<rect x="50" y="20" width="29" height="132" fill="#0E0E0D"/><text x="64.5" y="136" font-size="19" fill="#FFC21A">A</text>
+<rect x="142" y="20" width="29" height="132" fill="#0E0E0D"/><text x="156.5" y="136" font-size="19" fill="#FFC21A">C</text>
+<rect x="188" y="20" width="29" height="132" fill="#0E0E0D"/><text x="202.5" y="136" font-size="19" fill="#FFC21A">D</text>
+<rect x="280" y="20" width="29" height="132" fill="#0E0E0D"/><text x="294.5" y="136" font-size="19" fill="#FFC21A">F</text>
+<rect x="326" y="20" width="29" height="132" fill="#0E0E0D"/><text x="340.5" y="136" font-size="19" fill="#FFC21A">G</text>
+<rect x="372" y="20" width="29" height="132" fill="#0E0E0D"/><text x="386.5" y="136" font-size="19" fill="#FFC21A">H</text>
+<rect x="464" y="20" width="29" height="132" fill="#0E0E0D"/><text x="478.5" y="136" font-size="19" fill="#FFC21A">J</text>
+<rect x="510" y="20" width="29" height="132" fill="#0E0E0D"/><text x="524.5" y="136" font-size="19" fill="#FFC21A">K</text>
+<rect x="602" y="20" width="29" height="132" fill="#0E0E0D"/><text x="616.5" y="136" font-size="19" fill="#FFC21A">M</text>
+<rect x="648" y="20" width="29" height="132" fill="#0E0E0D"/><text x="662.5" y="136" font-size="19" fill="#FFC21A">N</text>
+<rect x="694" y="20" width="29" height="132" fill="#0E0E0D"/><text x="708.5" y="136" font-size="19" fill="#FFC21A">O</text>
+<rect x="786" y="20" width="29" height="132" fill="#0E0E0D"/><text x="800.5" y="136" font-size="19" fill="#FFC21A">Q</text>
+<rect x="832" y="20" width="29" height="132" fill="#0E0E0D"/><text x="846.5" y="136" font-size="19" fill="#FFC21A">R</text>
+<rect x="924" y="20" width="29" height="132" fill="#0E0E0D"/><text x="938.5" y="136" font-size="19" fill="#FFC21A">T</text>
+<rect x="970" y="20" width="29" height="132" fill="#0E0E0D"/><text x="984.5" y="136" font-size="19" fill="#FFC21A">U</text>
+<rect x="1016" y="20" width="29" height="132" fill="#0E0E0D"/><text x="1030.5" y="136" font-size="19" fill="#FFC21A">V</text>
+<rect x="1108" y="20" width="29" height="132" fill="#0E0E0D"/><text x="1122.5" y="136" font-size="19" fill="#FFC21A">X</text>
+<rect x="1154" y="20" width="29" height="132" fill="#0E0E0D"/><text x="1168.5" y="136" font-size="19" fill="#FFC21A">Y</text>
+</svg>

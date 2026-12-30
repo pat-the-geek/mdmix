@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>md|mix: music, spelled out</title>
+<style>
+  body { margin: 0; background: #ECE6D6; color: #0E0E0D; font: 17px/1.55 -apple-system, system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 16px 0 8px; }
+  h1 span { color: #D6200B; }
+  h2 { margin: 40px 0 8px; font-size: 22px; }
+  a { color: inherit; }
+  label { display: block; margin-bottom: 6px; font-weight: 600; }
+  input, textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 2px solid #0E0E0D; border-radius: 0; background: #FFFDF6; color: inherit; font: 16px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  textarea { min-height: 170px; margin-bottom: 14px; white-space: pre; overflow-x: auto; }
+  input { max-width: 260px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>md<span>|</span>mix</h1>
+<p>Music, spelled out: one line is a track, one letter is a note. Press Play, or change the letters below. The rules are in <a href="SPEC.md">SPEC.md</a>.</p>
+
+<h2>Your turn</h2>
+<label for="info">Tempo, then <code>studio</code> for real instruments</label>
+<input id="info" value="126" autocomplete="off" spellcheck="false">
+<label for="text">The piece</label>
+<textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
+20|aaaaaaaa|aaaaaaCc|
+80|b-tsb-ts|b-tsbbts|
+40|hh hj h |hh hO h |
+  |2&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;9|
+</textarea>
+<div id="yours"></div>
+
+<section id="bass-and-drums"><h2>Bass and drums</h2>
+<div class="okia-mdmix" data-tempo="126"><pre>
+20|aaaaaaaa|aaaaaaCc|
+80|b-tsb-ts|b-tsbbts|
+</pre></div></section>
+<section id="volume"><h2>Far away, then gone</h2>
+<div class="okia-mdmix" data-tempo="126"><pre>
+  |        |        |        |&gt;&gt;&gt;&gt;&gt;&gt;&gt;2|
+20|aaaaaaaa|aaaaaaCc|ddddcccc|aaaaaaaa|
+80|b-tsb-ts|b-tsbbts|b-tsb-ts|btbtcccc|
+40|hh hj h |hh hO h |mm mo m |ll lN l |
+  |2&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;9|9       |        |
+</pre></div></section>
+<section id="cellar-4-am"><h2>Cellar, 4 a.m.</h2>
+<div class="okia-mdmix" data-tempo="276"><pre>
+80|b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   bbbb|        |        |        |        |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b   b   |b b bbbb|
+90|        |        |        |        |  s   s |  s   s |  s   s |  s   s |  s t s |  s t s |  s t s |  s t s |  s t s |  s t s |  s t s |  stttTT|t       |t       |t   t   |ttttTTTT|  s t s | ss t ss|  s t s | ss t ss|  s t s | ss t ss|  s t s | ss t ss|  s t s | ss t ss|  s t s |tttttTTT|
+27| aaa aaa| aaa aCa| aaa aaa| aaD Dca| aaa aaa| aaa aCa| aaa aaa| aaD Dca| aaa aaa| aaa aCa| aaa aaa| aaD Dca| fff fff| fff faf| eee eee| eee EgE|        |        |        |        | aaa aaa| aaa aCa| aaa aaa| aaD Dca| ddd ddd| ddd dfd| fff fff| eee EgE| aAa aAa| aaD Dca| aAa aAa| EEE EEE|
+1E|        |        |        |        |        |        |        |        |a-   a- |        |a-   a- |   D-c- |f-   f- |        |e-   e- |   E-e- |        |        |        |        |aa-a a- |        |aa-a a- |   D-c- |dd-d d- |        |ff-f e- |   E-e- |aaa aaa |DDD ccc |aaa aaa |EEEEEEEE|
+46|        |        |        |        |hhohhohj|hhohhojl|hhohhohj|hhohhoSo|        |        |        |        |        |        |        |        |hhohhohj|hhohhojl|hhohhohj|hhohhoSo|vovsvovx|vovsvovS|vovsvovx|vovsvoSo|        |        |        |        |hvhvhvhv|jvjvjvjv|lvlvlvlv|SoSoSoSo|
+  |        |        |        |        |2&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;7|        |        |        |        |        |        |        |        |1&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;9|6       |        |        |        |        |        |        |        |3&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;9|
+3F|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |h-------|--------|o-------|--------|o--     |        |        |        |        |        |        |        |h---    |        |o---    |        |
+  |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |1&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;9|7       |        |        |        |        |        |        |        |5       |        |        |        |
+</pre></div></section>
+<section id="salon"><h2>Salon</h2>
+<div class="okia-mdmix" data-tempo="208" data-studio><pre>
+80|        |        |        |        |        |        |        |        |b   t  b|b b t   |b   t  b|b b t   |b   t  b|b b t   |b   t  b|b b tptt|b   t  b|b b t   |b   t  b|b b t   |b   t  b|b b t   |b   t  b|b b tptt|b   t  b|b b t   |b   t  b|b b t   |b   t  b|b b t   |b   t  b|b b tptt|
+80|        |        |        |        |        |        |        |        |s s s s |s s s s |s s s s |s s s sc|s s s s |s s s s |s s s s |s s s sc|d s s s |s s s s |s s s s |s s s sc|s s s s |s s s s |s s s s |s s s sc|d s s s |s s s s |s s s s |s s s sc|s s s s |s s s s |s s s s |s s s sc|
+21|        |        |        |        |        |        |        |        |a--a aa |f--f--f |c--c cc |g--g--g |a--a aa |f--f--f |d--d dd |g--g--g |a--a aa |f--f--f |c--c cc |g--g--g |a--a aa |f--f--f |d--d dd |g--g--g |a--a aa |f--f--f |c--c cc |g--g--g |a--a aa |f--f--f |d--d dd |g--g--g |
+00|h-------|f-------|j-------|g-------|h-------|f-------|k-------|g-------|h-------|f-------|j-------|g-------|h-------|f-------|k-------|g-------|        |        |        |        |        |        |        |        |h-------|f-------|j-------|g-------|h-------|f-------|k-------|g-------|
+02|j l o l |h j m j |l n q n |i k n k |j l o l |h j m j |m o r o |i k n k |j l o l |h j m j |l n q n |i k n k |j l o l |h j m j |m o r o |i k n k |        |        |        |        |        |        |        |        |j l o l |h j m j |l n q n |i k n k |j l o l |h j m j |m o r o |i k n k |
+02|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |  o---  |  m---  |  q---  |  n---  |  o---  |  m---  |  r---  |  n---  |
+19|        |        |        |        |        |        |        |        |hjloljlo|fhjmjhjm|jlnqnlnq|giknkikn|hjloljlo|fhjmjhjm|kmoromor|giknkikn|hjloljlo|fhjmjhjm|jlnqnlnq|giknkikn|hjloljlo|fhjmjhjm|kmoromor|giknkikn|hjloljlo|fhjmjhjm|jlnqnlnq|giknkikn|hjloljlo|fhjmjhjm|kmoromor|giknkikn|
+  |5       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |
+30|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |j-------|h-------|l-------|i-------|j-------|h-------|m-------|i-------|j-------|h-------|l-------|i-------|j-------|h-------|m-------|i-------|
+  |3       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |3&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;6|6       |        |        |        |        |        |        |        |        |        |        |        |
+30|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |l-------|j-------|n-------|k-------|l-------|j-------|o-------|k-------|l-------|j-------|n-------|k-------|l-------|j-------|o-------|k-------|
+  |3       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |3&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;6|6       |        |        |        |        |        |        |        |        |        |        |        |
+30|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |o-------|m-------|q-------|n-------|o-------|m-------|r-------|n-------|o-------|m-------|q-------|n-------|o-------|m-------|r-------|n-------|
+  |3       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |3&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&lt;&lt;&lt;&lt;&lt;&lt;&lt;6|6       |        |        |        |        |        |        |        |        |        |        |        |
+41|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |o---q-o-|n---m---|q---s-q-|n-------|o---q-s-|t---s-q-|r---q-o-|n---p---|        |        |        |        |        |        |        |        |
+</pre></div></section>
+<section id="studio"><h2>Studio</h2>
+<div class="okia-mdmix" data-tempo="240"><pre>
+90|        |        |        |        |        |        |        |        |b       |b       |b       |b       |b       |b       |b       |b       |b     b |  b     |b     b |  b     |b     b |  b     |b     b |  b     |b     b |  b     |b     b |  b     |b     b |  b     |b     b |  b     |
+90|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |    t   |    t   |    t   |    t   |    t   |    t   |    t   |    tptT|    t   |    t   |    t   |    t   |    t   |    t   |    t   |    tptT|
+90|        |        |        |        |        |        |        |        |s s s s |s s s s |s s s s |s s s s |s s s s |s s s s |s s s s |s s s c |s s s s |s s s s |s s s s |s s s s |s s s s |s s s s |s s s s |s s s c |s s s s |s s s s |s s s s |s s s s |s s s s |s s s s |s s s s |s s s c |
+90|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |d       |        |        |        |        |        |        |        |d       |        |        |        |        |        |        |        |
+20|        |        |        |        |        |        |        |        |a-- a-- |a-- a-a |f-- f-- |f-- f-f |c-- c-- |c-- c-c |g-- g-- |g-- g-g |a-- a-- |a-- a-a |f-- f-- |f-- f-f |c-- c-- |c-- c-c |g-- g-- |g-- g-g |a-- a-- |a-- a-a |f-- f-- |f-- f-f |c-- c-- |c-- c-c |g-- g-- |g-- g-g |
+19|h l o l |q o l o |f j m j |o m j m |j l n l |q n l n |g k n k |p n k n |h l o l |q o l o |f j m j |o m j m |j l n l |q n l n |g k n k |p n k n |h l o l |q o l o |f j m j |o m j m |j l n l |q n l n |g k n k |p n k n |h l o l |q o l o |f j m j |o m j m |j l n l |q n l n |g k n k |p n k n |
+28|h-------|--------|f-------|--------|g-------|--------|g-------|--------|h-------|--------|f-------|--------|g-------|--------|g-------|--------|h-------|--------|f-------|--------|g-------|--------|g-------|--------|h-------|--------|f-------|--------|g-------|--------|g-------|--------|
+  |5       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |
+28|j-------|--------|h-------|--------|j-------|--------|i-------|--------|j-------|--------|h-------|--------|j-------|--------|i-------|--------|j-------|--------|h-------|--------|j-------|--------|i-------|--------|j-------|--------|h-------|--------|j-------|--------|i-------|--------|
+  |5       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |
+28|l-------|--------|j-------|--------|l-------|--------|k-------|--------|l-------|--------|j-------|--------|l-------|--------|k-------|--------|l-------|--------|j-------|--------|l-------|--------|k-------|--------|l-------|--------|j-------|--------|l-------|--------|k-------|--------|
+  |5       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |
+51|        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |l-----o-|n---l---|m-------|  l-j-h-|l-----n-|q---n---|p-------|  n-k-  |
+  |6       |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |        |
+</pre></div></section>
+</main>
+<script src="mdmix.js"></script>
+<script>
+  // The player speaks 15 languages; without this line it speaks French.
+  MDMIX.langue = 'en';
+
+  // Your own piece: rebuild its block whenever the text changes.
+  const info = document.getElementById('info'), text = document.getElementById('text'), yours = document.getElementById('yours');
+  function draw() {
+    MDMIX.arreter();
+    const block = document.createElement('div'), pre = document.createElement('pre');
+    block.className = 'okia-mdmix';
+    block.dataset.tempo = (/\d+/.exec(info.value) || [''])[0];
+    if (/\bstudio\b/i.test(info.value)) block.dataset.studio = '';
+    pre.textContent = text.value;
+    block.append(pre);
+    yours.replaceChildren(block);
+    MDMIX.poser(document);   // every .okia-mdmix block that is not a player yet becomes one
+  }
+  info.addEventListener('input', draw);
+  text.addEventListener('input', draw);
+  draw();
+</script>
+</body>
+</html>
