@@ -90,6 +90,22 @@ Three prompts to copy; the first two hold the rules:
 - **[From a video to md|mix](prompts/from-a-video.md)**: attach a video, get an arrangement of its music.
 - **[The music of a report](prompts/from-a-report.md)**: one track per theme, and an ending like the text's.
 
+**If your assistant can open a web page**, the rules need no copying. Ask it, in your own words:
+
+```text
+Read https://raw.githubusercontent.com/pat-the-geek/mdmix/main/AI.md then write me a slow, sad piece in md|mix.
+```
+
+[`AI.md`](AI.md) is written for the assistant: the rules, the instruments, what to check, and how to answer with a link that plays the piece.
+
+**If you use md|mix often**, install the [skill](skills/mdmix/): the assistant loads it by itself when you speak of md|mix, checks every bar with a small script, and computes the link. For Claude Code:
+
+```bash
+git clone https://github.com/pat-the-geek/mdmix && mkdir -p ~/.claude/skills && cp -R mdmix/skills/mdmix ~/.claude/skills/
+```
+
+For Codex, copy the same folder to `~/.agents/skills/`. In the Claude app, add it as a ZIP file in the settings, under skills.
+
 ### In an article
 
 A text about music describes sounds its reader cannot hear. Here the example plays in the middle of the explanation. [Krautrock: what changes when the rhythm stays the same](https://ok-ia.ch/mdviewerweb?lang=en&doc=/mdviewer/exemples/krautrock-en.md) is an article written by an assistant, Codex, and translated by another, dot, with three short original studies to play as you read.
@@ -173,6 +189,7 @@ It is kept small on purpose. For printed scores, look at [abcjs](https://github.
 | | |
 |---|---|
 | [`SPEC.md`](SPEC.md) | The format, precisely |
+| [`AI.md`](AI.md) · [`skills/`](skills/mdmix/) | The rules, for an AI assistant |
 | [`mdmix.js`](mdmix.js) | The parser, the sounds and the player; the comments are in French |
 | [`mdmix-sons/`](mdmix-sons/) | The recorded instruments, and [where they come from](mdmix-sons/README.md) |
 | [`examples/`](examples/) · [`prompts/`](prompts/) | Pieces, and requests for an AI |

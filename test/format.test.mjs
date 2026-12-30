@@ -1,8 +1,11 @@
 // node --test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { inflateRawSync } from 'node:zlib';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import MDMIX from '../mdmix.js';
 
 const root = new URL('../', import.meta.url), read = f => readFileSync(new URL(f, root), 'utf8');
@@ -54,4 +57,26 @@ test('every recording named by an instrument is there, with its licence', () => 
   for (const f of readdirSync(new URL('mdmix-sons/', root)).filter(f => f.endsWith('.js')))
     assert.match(read('mdmix-sons/' + f).slice(0, 400), /Source : .*CC0|Source : .*CC BY 4\.0/, f);
   for (const { banque } of MDMIX.INSTRUMENTS) if (banque && banque !== 'cuivres') assert.ok(existsSync(new URL(`mdmix-sons/${banque}.js`, root)), banque);
+});
+test('the page for AI assistants and the skill hold the same rules, and their codes exist', () => {
+  const rules = f => /<!-- rules -->\n([\s\S]*?)<!-- \/rules -->/.exec(read(f))[1], ai = rules('AI.md');
+  assert.equal(ai, rules('skills/mdmix/SKILL.md'));
+  const letters = [...ai.matchAll(/`([a-z])` ([A-G])(\d)/g)].map(m => [m[1], { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[2]] + 12 * (+m[3] + 1)]);
+  assert.equal(letters.length, 26); for (const [l, midi] of letters) assert.equal(hauteur(l), midi, l);
+  const [, info, text] = /```mdmix (\d+)\n([\s\S]*?)\n```/.exec(ai); assert.deepEqual(lire(text, info).avis, []);
+});
+test('the skill’s script names the same mistakes as the player, and its link gives the document back', () => {
+  const script = new URL('skills/mdmix/scripts/mdmix.py', root).pathname, dir = mkdtempSync(join(tmpdir(), 'mdmix-')), file = join(dir, 'piece.md');
+  const run = md => { writeFileSync(file, md); const r = spawnSync('python3', [script, file], { encoding: 'utf8' }); return [r.status, r.stdout]; };
+  MDMIX.langue = 'en';
+  for (const text of ['20|aaaa|aaaaaaaa|\n80|b-tsb-ts|b-tsbbts|\nzz|aaaaaaaa|', '20|a—b|aé|\n21|aaaa|aaaa|', '20|aaaaaaaa|        \n80|b-t|', '20 aaaa\n  |2<<<|\n80|b|', '20|aaaaaaaa||aaaaaaaa|\n21|aaaaaaaa|aaaa|aaaaaaaa|']) {
+    const said = run('```mdmix 120\n' + text + '\n```\n')[1];
+    for (const a of lire(text, '120').avis) assert.ok(said.includes(MDMIX.expliquer(a)), text + '\n' + MDMIX.expliquer(a) + '\n' + said);
+    assert.equal((said.match(/instead of|must start/g) || []).length, lire(text, '120').avis.length, text + said);
+  }
+  for (const f of readdirSync(new URL('examples/', root))) {
+    const [status, said] = run(read('examples/' + f)); assert.equal(status, 0, f + said);
+    assert.equal(inflateRawSync(Buffer.from(said.trim().split('#md=')[1], 'base64url')).toString(), read('examples/' + f), f);
+  }
+  rmSync(dir, { recursive: true });
 });

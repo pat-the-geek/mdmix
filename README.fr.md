@@ -90,6 +90,22 @@ Trois prompts à copier ; les deux premiers contiennent les règles :
 - **[D’une vidéo à md|mix](prompts/from-a-video.fr.md)** : joignez une vidéo, recevez un arrangement de sa musique.
 - **[La musique d’un rapport](prompts/from-a-report.fr.md)** : une piste par thème, et une fin comme celle du texte.
 
+**Si votre assistant sait ouvrir une page web**, inutile de copier les règles. Demandez-lui, avec vos mots :
+
+```text
+Lis https://raw.githubusercontent.com/pat-the-geek/mdmix/main/AI.md puis écris-moi un md|mix lent et triste.
+```
+
+[`AI.md`](AI.md) est écrit pour l’assistant, en anglais : les règles, les instruments, ce qu’il faut vérifier, et comment répondre avec un lien qui joue le morceau. Il vous répond dans votre langue.
+
+**Si vous utilisez souvent md|mix**, installez la [skill](skills/mdmix/) : l’assistant la charge de lui-même quand vous parlez de md|mix, vérifie chaque mesure avec un petit script et calcule le lien. Pour Claude Code :
+
+```bash
+git clone https://github.com/pat-the-geek/mdmix && mkdir -p ~/.claude/skills && cp -R mdmix/skills/mdmix ~/.claude/skills/
+```
+
+Pour Codex, copiez le même dossier dans `~/.agents/skills/`. Dans l’app Claude, ajoutez-le sous forme de fichier ZIP dans les réglages, à la rubrique des skills.
+
 ### Dans un article
 
 Un texte sur la musique parle de sons que le lecteur n’entend pas. Ici, l’exemple joue au milieu de l’explication. [Krautrock : ce qui change quand le rythme reste](https://ok-ia.ch/mdviewerweb?lang=fr&doc=/mdviewer/exemples/krautrock.md) est un article écrit par un assistant, Codex, et traduit en anglais par un autre, dot, avec trois petites études originales à écouter en lisant.
@@ -173,6 +189,7 @@ Il reste petit exprès. Pour des partitions à imprimer, voyez [abcjs](https://g
 | | |
 |---|---|
 | [`SPEC.fr.md`](SPEC.fr.md) | Le format, précisément |
+| [`AI.md`](AI.md) · [`skills/`](skills/mdmix/) | Les règles, pour un assistant |
 | [`mdmix.js`](mdmix.js) | L’analyseur, les sons et le lecteur |
 | [`mdmix-sons/`](mdmix-sons/) | Les instruments enregistrés, et [d’où ils viennent](mdmix-sons/README.md) |
 | [`examples/`](examples/) · [`prompts/`](prompts/) | Des morceaux, et des demandes pour une IA |
