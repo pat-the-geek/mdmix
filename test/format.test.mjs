@@ -45,6 +45,11 @@ test('every example is correct, and is the same in index.html', () => {
     execFileSync(process.execPath, [new URL('check.mjs', root).pathname, new URL('examples/' + f, root).pathname]);
   }
 });
+test('MIDI export: one track each, a muted one left out', () => {
+  const m = lire('20|a-c-|\n80|b-t-|', '126'), tracks = u => u[10] << 8 | u[11], text = u => String.fromCharCode(...u);
+  const all = MDMIX.midi(m, new Set(), 'Cellar');
+  assert.match(text(all), /^MThd/); assert.ok(text(all).includes('Cellar')); assert.equal(tracks(all), 3); assert.equal(tracks(MDMIX.midi(m, new Set([1]))), 2);
+});
 test('every recording named by an instrument is there, with its licence', () => {
   for (const f of readdirSync(new URL('mdmix-sons/', root)).filter(f => f.endsWith('.js')))
     assert.match(read('mdmix-sons/' + f).slice(0, 400), /Source : .*CC0|Source : .*CC BY 4\.0/, f);

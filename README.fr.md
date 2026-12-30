@@ -104,6 +104,22 @@ Trois prompts à copier ; les deux premiers contiennent les règles :
 
 Le lecteur parle 15 langues, le français par défaut : `en` `de` `es` `it` `ja` `ko` `zh-Hans` `pt-BR` `nl` `ru` `uk` `tr` `vi` `hi`.
 
+### Pour sortir la musique
+
+Deux boutons terminent la barre du lecteur. **Copier** prend le bloc entier, prêt à coller dans un document ou une demande. **Exporter** en fait un fichier :
+
+- **WAV** : le son tel que vous l’entendez, une fois, avec sa résonance jusqu’au bout ;
+- **MIDI** : les notes, pour GarageBand, Logic ou un autre logiciel de musique. Un son d’usine devient l’instrument General MIDI le plus proche.
+
+Une piste coupée n’y est pas : c’est ainsi qu’on exporte une piste seule. Depuis un script :
+
+```js
+const morceau = MDMIX.lire(texte, '90 studio');
+MDMIX.midi(morceau);         // Uint8Array, aussi dans Node
+await MDMIX.wav(morceau);    // Uint8Array, dans un navigateur
+MDMIX.livrer = null;         // avant poser : ni copie, ni export
+```
+
 ### Pour vérifier un morceau
 
 ```bash
@@ -137,7 +153,7 @@ Les mots d’une recette sont expliqués en tête de la partie 2 de `mdmix.js`. 
 - Une piste joue une note à la fois. Pour un accord, il faut plusieurs lignes.
 - Sans `studio`, les codes suivent l’ordre des familles du General MIDI, mais pas leur son : `00` n’est pas un piano, c’est de la tôle.
 - Les instruments enregistrés n’ont qu’une façon de jouer : ni legato, ni pédale. Un musicien fait mieux.
-- Il ne lit pas et n’écrit pas de fichier MIDI.
+- Il écrit des fichiers MIDI, mais n’en lit pas.
 
 Il reste petit exprès. Pour des partitions à imprimer, voyez [abcjs](https://github.com/paulrosen/abcjs) ; pour programmer de la musique en direct, [Strudel](https://strudel.cc).
 

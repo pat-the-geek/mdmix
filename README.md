@@ -104,6 +104,22 @@ Three prompts to copy; the first two hold the rules:
 
 The player speaks 15 languages, French by default: `en` `de` `es` `it` `ja` `ko` `zh-Hans` `pt-BR` `nl` `ru` `uk` `tr` `vi` `hi`.
 
+### To take the music out
+
+Two buttons sit at the end of the player's bar. **Copy** takes the whole block, ready to paste into a document or a request. **Export** makes a file:
+
+- **WAV**: the sound as you hear it, once through, with its reverberation to the end;
+- **MIDI**: the notes, for GarageBand, Logic or any other music software. A factory sound becomes the closest General MIDI instrument.
+
+A muted track is left out, which is how to export one track alone. From a script:
+
+```js
+const piece = MDMIX.lire(text, '90 studio');
+MDMIX.midi(piece);          // Uint8Array, also in Node
+await MDMIX.wav(piece);     // Uint8Array, in a browser
+MDMIX.livrer = null;        // before poser: no copy or export button
+```
+
 ### To check a piece
 
 ```bash
@@ -137,7 +153,7 @@ The words of a recipe are French, and explained at the top of section 2 of `mdmi
 - A track plays one note at a time. A chord takes several lines.
 - Without `studio`, the codes follow the order of the General MIDI families, but not their sound: `00` is not a piano, it is sheet metal.
 - The recorded instruments have only one way of playing: no legato, no pedal. A musician does better.
-- It neither reads nor writes MIDI files.
+- It writes MIDI files, but does not read them.
 
 It is kept small on purpose. For printed scores, look at [abcjs](https://github.com/paulrosen/abcjs); for live coding, at [Strudel](https://strudel.cc).
 

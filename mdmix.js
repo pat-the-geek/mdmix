@@ -12,6 +12,9 @@
    sont dans mdmix-sons/, un fichier par instrument, lu au moment de jouer (`data-sons` sur la balise <script>, ou MDMIX.dossier,
    dit où). Sans ces fichiers, les mêmes instruments sont calculés ; les basses, l'orgue électrique et la batterie le sont toujours.
 
+   MDMIX.wav(MDMIX.lire(texte, '120')) donne le son en WAV, MDMIX.midi(…) les notes en MIDI. MDMIX.livrer(fichier, nom) reçoit ce que
+   sortent les boutons de la bande : un téléchargement, sauf si l'hôte en décide autrement ; null les retire, avec celui qui copie (MDMIX.copier(texte)).
+
    Sources des prises, coupées, accordées et compressées (la licence MIT, plus bas, ne vaut que pour ce programme) :
    · VCSL, Versilian Studios, CC0 (https://github.com/sgossner/VCSL) : piano, glockenspiel, vibraphone, marimba, orgue d'église,
      saxophone, cithare, kalimba.
@@ -771,6 +774,8 @@
     return M.pistes.map((p, i) => { const s = x.createStereoPanner(); const g = gain(x, p.v ? force(p.v(0)) : 1, p.prog > 127 ? T.coups : T.voix); s.pan.value = p.prog > 127 ? 0 : cote(i); s.connect(g); s.volume = g.gain; return s; });
   }
 
+  if (racine.document) document.addEventListener('visibilitychange', () => { if (actif && actif.joue && !actif.pause) actif.prevoir(); });
+
   class Lecteur {
     constructor(src, info) { this.pos = 0; this.joue = false; this.boucle = true; this.muets = new Set(); this.vue = null; this.changer(src, info); }
     changer(src, info) {
@@ -780,7 +785,15 @@
       this.muets = new Set([...this.muets].filter(i => i < this.M.pistes.length));
       if (this.joue) { if (this.M.pistes.length) this.partir(null); else this.arreter(); }
     }
-    ici() { return this.joue && !this.pause ? Math.max(this.p0, this.p0 + (ctx.currentTime - (ctx.outputLatency || 0) - this.t0) / (30 / this.M.tempo)) : this.pos; }
+    // L'horloge du son avance par paliers (10 à 25 ms selon l'appareil) : la bande suit celle de l'écran, ramenée doucement vers le son.
+    entendu(t) {
+      const vrai = ctx.currentTime - (ctx.outputLatency || 0), h = this.horloge;
+      if (!h || ctx.state !== 'running') { this.horloge = { t, s: vrai }; return vrai; }
+      const dt = (t - h.t) / 1000, prevu = h.s + dt, ecart = vrai - prevu;
+      h.s = Math.abs(ecart) > .1 ? vrai : prevu + ecart * (1 - Math.exp(-Math.max(0, dt) / .5)); h.t = t;
+      return h.s;
+    }
+    ici(t = performance.now()) { return this.joue && !this.pause ? Math.max(this.p0, this.p0 + (this.entendu(t) - this.t0) / (30 / this.M.tempo)) : this.pos; }
     couper() {
       clearInterval(this.minuteur); this.attente = null;
       if (!this.bus) return;
@@ -808,14 +821,17 @@
       }
       this.attente = null; this.pause = false;
       preparer(ctx, this.M); maitre.regler(30 / this.M.tempo);
-      this.p0 = this.prevu = this.pos; this.t0 = ctx.currentTime + .08; this.joue = true;
+      this.p0 = this.prevu = this.pos; this.t0 = ctx.currentTime + .08; this.joue = true; this.horloge = null;
       const prevoir = () => {
         // La page est partie (document fermé, texte redessiné sans ce bloc) : la musique aussi.
         if (this.vue && !this.vue.el.isConnected) { this.arreter(); return; }
-        const a = this.p0 + (ctx.currentTime + .2 - this.t0) / (30 / this.M.tempo);
+        // Une page occupée (un diagramme qui se dessine) ne doit pas trouer la musique : six dixièmes d'avance, deux secondes quand l'onglet
+        // est caché et que ses minuteries ralentissent. L'avance se prend par petits bouts, pour ne pas figer l'image.
+        const cachee = racine.document && document.hidden, croche = 30 / this.M.tempo;
+        const a = Math.min(this.p0 + (ctx.currentTime + (cachee ? 2 : .6) - this.t0) / croche, cachee ? Infinity : Math.max(this.prevu, this.p0 + (ctx.currentTime - this.t0) / croche) + .2 / croche);
         if (a > this.prevu) { poserNotes(ctx, maitre, this.bus, this.M, this.muets, this.t0, this.p0, this.prevu, a, this.boucle); this.prevu = a; }
       };
-      prevoir(); this.minuteur = setInterval(prevoir, 40);
+      this.prevoir = prevoir; prevoir(); this.minuteur = setInterval(prevoir, 40);
       if (this.vue) this.vue.suivre();
     }
     arreter() {
@@ -914,6 +930,7 @@
     const p = g.createPattern(grain, 'repeat'); p.setTransform(new DOMMatrix([1, 0, 0, 1, dx, 0])); g.fillStyle = p; g.fillRect(0, 0, W, H);
   }
 
+  const COPIER = 'M9 9h11v12H9zM15 9V3H4v12h5';
   class Vue {
     constructor(el, lecteur) {
       this.el = el; this.lecteur = lecteur; lecteur.vue = this;
@@ -932,21 +949,49 @@
       marque.append('md', barre, 'mix'); marque.setAttribute('translate', 'no');
       this.tempo = f('span', 'mm-tempo');
       this.jouer = bouton('mm-jouer', dire('Écouter'), () => L.joue ? L.arreter() : L.partir());
-      const icone = (b, mot, trait) => { b.title = dire(mot); b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="' + trait + '"/></svg>'; };
+      const icone = this.icone = (b, mot, trait) => { b.title = dire(mot); b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="' + trait + '"/></svg>'; };
       const debut = bouton('mm-debut', '', () => L.aller(0)); icone(debut, 'Au début', 'M5 4v16M20 5 10 12l10 7z');
       this.boucle = bouton('mm-boucle', '', b => { if (L.joue) L.pos = L.ici() % L.M.L; L.boucle = !L.boucle; b.setAttribute('aria-pressed', L.boucle); if (L.joue) { L.joue = false; L.partir(); } else this.dessiner(); });
       icone(this.boucle, 'En boucle', 'M4 12V6h15M15 2l4 4-4 4M20 12v6H5M9 22l-4-4 4-4'); this.boucle.setAttribute('aria-pressed', L.boucle);
       tete.append(marque, this.tempo, this.jouer, debut, this.boucle);
+      // Sortir : deux fichiers, sous la barre. Pas sur une diapositive, ni là où l'hôte ne sait pas donner un fichier.
+      this.sorties = f('div', 'mm-sorties'); this.sorties.hidden = true;
+      if (MDMIX.livrer && !this.el.closest('.slide')) {
+        this.copie = bouton('mm-copier', '', () => this.copier()); icone(this.copie, 'Copier le morceau', COPIER); tete.append(this.copie);
+        this.sortir = bouton('mm-sortir', '', b => { this.sorties.hidden = !this.sorties.hidden; b.setAttribute('aria-expanded', !this.sorties.hidden); });
+        icone(this.sortir, 'Exporter', 'M12 16V3M6 9l6-6 6 6M4 14v7h16v-7'); this.sortir.setAttribute('aria-expanded', 'false'); tete.append(this.sortir);
+        for (const [genre, mot] of [['wav', 'Le son, prêt à écouter'], ['midi', 'Les notes, pour GarageBand ou Logic']]) {
+          const b = bouton('mm-' + genre, '', () => this.exporter(genre, b)); b.append(f('b', '', genre.toUpperCase()), f('span', '', dire(mot))); this.sorties.append(b);
+        }
+      }
       this.bande = f('div', 'mm-bande'); this.toile = f('canvas');
       this.toile.setAttribute('role', 'img'); this.toile.setAttribute('aria-label', dire('La bande de musique, qui se déroule de droite à gauche'));
       this.etiquettes = f('div', 'mm-pistes'); this.bande.append(this.toile, this.etiquettes);
       this.avis = f('div', 'mm-avis');
       this.texte = f('div', 'mm-texte'); this.texte.setAttribute('translate', 'no');
-      this.el.replaceChildren(tete, this.bande, this.avis, this.texte);
+      this.el.replaceChildren(tete, this.sorties, this.bande, this.avis, this.texte);
       this.el.classList.add('mm-pret');
       this.g = this.toile.getContext('2d');
       this.relire(); this.toucher();
       if (racine.ResizeObserver) { this.suivi = new ResizeObserver(() => { if (this.bande.clientWidth && this.bande.clientWidth !== this.W) { this.taille(); this.dessiner(); } }); this.suivi.observe(this.bande); }
+    }
+    // Le bloc entier, clôtures et tempo compris : prêt à coller dans un document, ou dans une demande à un assistant.
+    async copier() {
+      const i = [this.el.getAttribute('data-tempo'), this.el.hasAttribute('data-studio') && 'studio', this.el.hasAttribute('data-autoplay') && 'autoplay'].filter(Boolean);
+      try { await MDMIX.copier(['```mdmix', ...i].join(' ') + '\n' + this.lecteur.src + '\n```\n'); } catch (e) { return; }
+      this.icone(this.copie, 'Copié', 'M4 13l5 5L20 6'); clearTimeout(this.copieVue);
+      this.copieVue = setTimeout(() => this.icone(this.copie, 'Copier le morceau', COPIER), 1800);
+    }
+    async exporter(genre, b) {
+      const L = this.lecteur, boutons = this.sorties.querySelectorAll('button'), mot = b.lastChild, avant = mot.textContent, titre = titreDe(this.el);
+      boutons.forEach(x => { x.disabled = true; }); mot.textContent = dire('Préparation…');
+      try {
+        await new Promise(fini => setTimeout(fini, 30));   // le mot s'affiche avant le calcul
+        const M = L.M, muets = new Set(L.muets), octets = genre === 'wav' ? await wav(M, muets, v => { mot.textContent = dire('Préparation…') + ' ' + Math.round(v * 100) + ' %'; }) : midi(M, muets, titre);
+        await MDMIX.livrer(new Blob([octets], { type: genre === 'wav' ? 'audio/wav' : 'audio/midi' }), titre + (genre === 'wav' ? '.wav' : '.mid'), b);
+        mot.textContent = avant;
+      } catch (e) { mot.textContent = dire(e && e.mot || 'Impossible de préparer ce fichier.'); setTimeout(() => { mot.textContent = avant; }, 6000); }
+      boutons.forEach(x => { x.disabled = !L.M.pistes.length; });
     }
     relire() {
       const L = this.lecteur, M = L.M;
@@ -967,7 +1012,7 @@
     }
     taille() {
       const n = Math.max(1, this.lecteur.M.pistes.length), r = Math.min(3, racine.devicePixelRatio || 1);
-      this.W = this.bande.clientWidth || 640;
+      this.W = this.bande.clientWidth || 640; this.el.classList.toggle('mm-etroit', this.W < 490); this.el.classList.toggle('mm-mini', this.W < 325);   // cinq boutons : le nom laisse sa place
       this.pas = Math.min(46, Math.max(26, this.W / 22)); this.LH = Math.round(Math.min(84, Math.max(50, 420 / n))); this.H = 24 + n * this.LH + 38;
       this.toile.width = Math.round(this.W * r); this.toile.height = Math.round(this.H * r); this.toile.style.height = this.H + 'px';
       this.g.setTransform(r, 0, 0, r, 0, 0); this.r = r;
@@ -975,19 +1020,19 @@
     suivre() {
       const L = this.lecteur;
       this.jouer.textContent = L.joue ? L.pause ? '…' : dire('Pause') : dire('Écouter'); this.jouer.setAttribute('aria-pressed', L.joue);
-      this.jouer.disabled = !L.M.pistes.length;
+      this.jouer.disabled = !L.M.pistes.length; if (this.sortir) this.sortir.disabled = this.jouer.disabled;
       this.dessiner();
       if (!L.joue || this.tourne) return;
       this.tourne = true;
-      const image = () => {
+      const image = t => {
         if (!L.joue || L.vue !== this) { this.tourne = false; return; }
         if (!L.boucle && L.ici() >= L.M.L + 2) { this.tourne = false; L.arreter(); L.pos = 0; this.dessiner(); return; }
-        this.dessiner(); requestAnimationFrame(image);
+        this.dessiner(t); requestAnimationFrame(image);
       };
       requestAnimationFrame(image);
     }
-    dessiner() {
-      const { g, W, H, LH, pas, lecteur: L } = this, M = L.M, P = L.ici(), haut0 = 24, bas0 = H - 38;
+    dessiner(t) {
+      const { g, W, H, LH, pas, lecteur: L } = this, M = L.M, P = L.ici(t), haut0 = 24, bas0 = H - 38;
       const tete0 = Math.round(W * .3), page = Math.max(4, Math.floor((W - tete0) / pas) - 1);
       // Animations réduites : la bande avance page par page, et c'est le repère qui bouge.
       const base = this.calme() ? Math.floor(P / page) * page : P, X = c => tete0 + (c - base) * pas, tete = X(P);
@@ -1048,12 +1093,12 @@
       const L = this.lecteur, c = Math.floor(P) % L.M.L;
       if (this.colonne === c && this.jouait === L.joue) return;
       this.colonne = c; this.jouait = L.joue;
-      this.texte.querySelectorAll('.mm-vif').forEach(e => e.classList.remove('mm-vif'));
-      if (!L.joue || !this.texte.offsetParent) return;
-      let premier = null;
-      const rangs = this.rangs();
-      L.M.pistes.forEach(p => { const x = p.cases[c], e = x && rangs[p.n] && rangs[p.n][x[1]]; if (e) { e.classList.add('mm-vif'); premier = premier || e; } });
-      if (premier) { const g = premier.offsetLeft, t = this.texte; if (g < t.scrollLeft + 30 || g > t.scrollLeft + t.clientWidth - 60) t.scrollLeft = g - 60; }
+      // Mesurer d'abord, changer ensuite : dans l'autre ordre, la page se recalcule au milieu d'une image.
+      const t = this.texte, vus = [], rangs = L.joue && t.offsetParent ? this.rangs() : null; let g = null;
+      if (rangs) L.M.pistes.forEach(p => { const x = p.cases[c], e = x && rangs[p.n] && rangs[p.n][x[1]]; if (e) vus.push(e); });
+      if (vus.length) { const x = vus[0].offsetLeft, d = t.scrollLeft; if (x < d + 30 || x > d + t.clientWidth - 60) g = x - 60; }
+      (this.vifs || []).forEach(e => e.classList.remove('mm-vif')); vus.forEach(e => e.classList.add('mm-vif')); this.vifs = vus;
+      if (g !== null) t.scrollLeft = g;
     }
     rangs() {
       if (this.rangsDe === this.texte.firstChild) return this.rangsLus;
@@ -1124,12 +1169,110 @@
     return c;
   }
 
+  // ═══ 6 bis. SORTIR — le son en WAV, les notes en MIDI. Une piste coupée ne sort pas. ═══
+
+  // Ce que l'oreille entend, calculé d'un trait, sans attendre la lecture : 16 bits, stéréo, la fin du son comprise.
+  const TROP_LONG = 600;
+  async function wav(M, muets = new Set(), avance = () => {}) {
+    const croche = 30 / M.tempo, duree = M.L * croche, avant = .05, queue = 3, F = ctx && ctx.sampleRate === 44100 ? 44100 : 48000;
+    if (duree > TROP_LONG) throw Object.assign(new Error('trop long'), { mot: 'Ce morceau dépasse 10 minutes. Exportez plutôt ses notes, en MIDI.' });
+    const x = new (racine.OfflineAudioContext || racine.webkitOfflineAudioContext)(2, Math.ceil(F * (avant + duree + queue)), F);
+    const manque = attendre(x, M, true); if (manque) await Promise.race([manque, new Promise(fini => setTimeout(fini, 30000))]);
+    preparer(x, M);
+    const T = M.studio ? tableStudio(x, croche) : table(x, croche);
+    // Les notes se posent par tranches de quatre secondes, juste avant leur tour : toutes d'un coup, un long morceau n'en finirait pas.
+    const bus = lignes(x, T, M), tranche = x.suspend ? Math.max(1, Math.ceil(4 / croche)) : M.L, poser = c => poserNotes(x, T, bus, M, muets, avant, 0, c, Math.min(M.L, c + tranche), false);
+    poser(0);
+    for (let c = tranche; c < M.L; c += tranche) x.suspend(c * croche - .2).then(() => { avance(c / M.L); poser(c); x.resume(); });
+    const b = await x.startRendering(), g = b.getChannelData(0), d = b.getChannelData(1), de = Math.round(avant * F);
+    let a = b.length; while (a > de && Math.abs(g[a - 1]) < .003 && Math.abs(d[a - 1]) < .003) a--;   // sous −50 dB, le silence
+    if (a <= de) throw new Error('silence');
+    const n = Math.max(a - de, Math.round(duree * F)), fondu = Math.round(Math.min(.3, (n - duree * F) / F + .01) * F), o = new DataView(new ArrayBuffer(44 + n * 4));
+    const mot = (k, s) => { for (let i = 0; i < 4; i++) o.setUint8(k + i, s.charCodeAt(i)); };
+    mot(0, 'RIFF'); o.setUint32(4, 36 + n * 4, true); mot(8, 'WAVE'); mot(12, 'fmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 2, true);
+    o.setUint32(24, F, true); o.setUint32(28, F * 4, true); o.setUint16(32, 4, true); o.setUint16(34, 16, true); mot(36, 'data'); o.setUint32(40, n * 4, true);
+    for (let i = 0; i < n; i++) {
+      const k = de + i, f = 32767 * Math.min(1, (n - i) / fondu);
+      for (let v = 0; v < 2; v++) o.setInt16(44 + i * 4 + v * 2, k < b.length ? Math.round(Math.max(-1, Math.min(1, (v ? d : g)[k])) * f) : 0, true);
+    }
+    return new Uint8Array(o.buffer);
+  }
+
+  // Les sons d'usine n'existent dans aucun logiciel : chacun prend l'instrument le plus proche de General MIDI, à sa hauteur entendue.
+  const VOISINS = [[114], [14], [18], [30, 0, 7], [38, -12], [50], [54], [80], [87], [76], [81], [89, -12], [100], [107], [113], [103]];
+  const PEAUX = { b: 36, t: 38, s: 42, c: 46, p: 45, d: 49 }, OUTILS = { b: 36, t: 38, s: 42, c: 54, p: 45, d: 56 };
+  const TOMS = [41, 43, 45, 47, 48, 50], TOLES = [77, 76, 68, 67, 53, 81], CAISSES = [16, 0, 8, 0, 16, 8, 16, 24];
+  function midi(M, muets = new Set(), titre = '') {
+    const NOIRE = 480, pas = NOIRE / 2, fin = Math.round(M.L * pas), octets = [];
+    const long = v => { const r = [v & 127]; while (v >>= 7) r.unshift(v & 127 | 128); return r; };
+    const texte = (genre, s) => { const c = Array.from(s, z => z.charCodeAt(0)); return [255, genre, ...long(c.length), ...c]; };
+    // Les noms de piste s'écrivent sans accents : le format n'en connaît pas, et chaque logiciel les lirait à sa façon.
+    const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'").replace(/œ/g, 'oe'), pur = s => /^[ -~]+$/.test(s);
+    const bloc4 = (nom, d) => { octets.push(...Array.from(nom, z => z.charCodeAt(0)), d.length >>> 24, d.length >> 16 & 255, d.length >> 8 & 255, d.length & 255); for (const v of d) octets.push(v); };
+    const piste = evs => {
+      const d = []; let t = 0; evs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);   // au même instant : les réglages, les fins, puis les débuts
+      evs.forEach(([q, , e]) => { d.push(...long(q - t), ...e); t = q; }); d.push(...long(Math.max(0, fin - t)), 255, 47, 0); bloc4('MTrk', d);
+    };
+    const jouees = M.pistes.map((p, i) => [p, i]).filter(([p, i]) => p.notes.length && !muets.has(i));
+    bloc4('MThd', [0, 1, 0, jouees.length + 1, NOIRE >> 8, NOIRE & 255]);
+    const us = Math.round(6e7 / M.tempo), tete = [[0, 0, texte(3, pur(simple(titre)) ? simple(titre) : 'md-mix')], [0, 0, [255, 81, 3, us >> 16, us >> 8 & 255, us & 255]]];
+    let chiffre = '';
+    for (let j = 0; j + 1 < M.barres.length; j++) {
+      const w = M.barres[j + 1] - M.barres[j]; if (!w || w > 64) continue;
+      const [haut, bas] = w % 8 === 0 ? [4, 2] : w % 2 ? [w, 3] : [w / 2, 2], c = haut + '/' + bas;
+      if (c !== chiffre) tete.push([M.barres[j] * pas, 0, [255, 88, 4, haut, bas, 24, 8]]); chiffre = c;
+    }
+    piste(tete);
+    let canal = 0;
+    jouees.forEach(([p, i]) => {
+      const bat = p.prog > 127, I = M.studio && !bat ? instrument(p.prog) : null, lieu = p.prog >> 4 & 7, peaux = M.studio || lieu === 1;
+      const k = bat ? 9 : canal++ % 15, c = bat || k < 9 ? k : k + 1, V = VOISINS[p.prog >> 3 & 15];
+      const prog = bat ? CAISSES[lieu] : I ? p.prog : V[0], monte = bat ? 0 : I ? 12 * ((I.banque ? I.monte : I.octave) || 0) : V[1] || 0;
+      const nom = p.prog.toString(16).toUpperCase().padStart(2, '0') + ' ', dit = simple(nomDe(p.prog + (M.studio || 0)));
+      const evs = [[0, 0, texte(3, nom + (pur(dit) ? dit : nomDe(p.prog + (M.studio || 0), 'en')))], [0, 0, [192 | c, prog]], [0, 0, [176 | c, 7, 100]], [0, 0, [176 | c, 10, bat ? 64 : 64 + Math.round(63 * cote(i))]]];
+      // Le volume écrit devient l'« expression » : 100 est le 7 du texte.
+      let dernier = -1; const regle = (q, v) => { const e = Math.max(0, Math.min(127, Math.round(100 * Math.sqrt(force(v))))); if (e !== dernier) evs.push([q, 0, [176 | c, 11, e]]); dernier = e; };
+      if (p.v) for (let q = 0; q < M.L; q += .25) regle(Math.round(q * pas), p.v(q)); else regle(0, NORMAL);
+      p.notes.forEach(n => {
+        const q = Math.round(n.c * pas), lettre = n.s.toLowerCase(), rang = lettre.charCodeAt(0) - 97, temps = n.c % 8 === 0 ? 1.1 : n.c % 4 === 0 ? 1.04 : 1;
+        const hs = bat ? [(peaux ? PEAUX : OUTILS)[lettre] || (M.studio ? TOMS : TOLES)[Math.floor(rang * 6 / 26)]] : !I && V[2] ? [n.h, n.h + V[2]] : [n.h];
+        const f = bat ? (n.s < 'a' ? 120 : lettre === 's' ? 82 : 98) : Math.round(88 * temps), d = bat ? pas / 2 : Math.round(n.d * pas) - 10;
+        hs.forEach(h => { const m = Math.max(0, Math.min(127, h + monte)); evs.push([q, 2, [144 | c, m, f]], [Math.min(fin, q + d), 1, [128 | c, m, 0]]); });
+      });
+      piste(evs);
+    });
+    return Uint8Array.from(octets);
+  }
+
+  // Le nom du fichier : le titre juste au-dessus du morceau.
+  function titreDe(el) {
+    let t = ''; document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => { if (h.compareDocumentPosition(el) & 4 && h.textContent.trim()) t = h.textContent; });
+    return t.replace(/[\/\\:*?"<>|#\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim() || 'md-mix';
+  }
+  function telecharger(fichier, nom) {
+    const a = document.createElement('a'), u = URL.createObjectURL(fichier); a.href = u; a.download = nom; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  }
+  function copier(texte) {
+    const vieux = () => { const z = document.createElement('textarea'); z.value = texte; z.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(z); z.select(); const fait = document.execCommand('copy'); z.remove(); if (!fait) throw new Error('copie'); };
+    return navigator.clipboard ? navigator.clipboard.writeText(texte).catch(vieux) : new Promise(ok => { vieux(); ok(); });
+  }
+  const dansUneApp = () => { try { return location.protocol === 'file:' && !!racine.webkit.messageHandlers; } catch (e) { return false; } };
+
   // ═══ 7. LES MOTS ═══════════════════════════════════════════════════════════
 
   const ORDRE = ['en', 'de', 'es', 'it', 'ja', 'ko', 'zh-Hans', 'pt-BR', 'nl', 'ru', 'uk', 'tr', 'vi', 'hi'];
   const MOTS = {
     'Écouter': 'Play|Abspielen|Escuchar|Ascolta|再生|재생|播放|Ouvir|Afspelen|Слушать|Слухати|Dinle|Nghe|सुनें',
     'Pause': 'Pause|Pause|Pausa|Pausa|一時停止|일시정지|暂停|Pausar|Pauze|Пауза|Пауза|Duraklat|Tạm dừng|रोकें',
+    'Copier le morceau': 'Copy the piece|Stück kopieren|Copiar la pieza|Copia il brano|曲をコピー|곡 복사|复制乐曲|Copiar a peça|Stuk kopiëren|Копировать пьесу|Копіювати твір|Parçayı kopyala|Sao chép bản nhạc|रचना कॉपी करें',
+    'Copié': 'Copied|Kopiert|Copiado|Copiato|コピーしました|복사됨|已复制|Copiado|Gekopieerd|Скопировано|Скопійовано|Kopyalandı|Đã sao chép|कॉपी हो गया',
+    'Exporter': 'Export|Exportieren|Exportar|Esporta|書き出す|내보내기|导出|Exportar|Exporteer|Экспортировать|Експортувати|Dışa aktar|Xuất|निर्यात करें',
+    'Le son, prêt à écouter': 'The sound, ready to play|Der Klang, direkt anzuhören|El sonido, listo para escuchar|Il suono, pronto da ascoltare|音声。そのまま再生できます|바로 들을 수 있는 소리|声音，可直接播放|O som, pronto para ouvir|Het geluid, klaar om te beluisteren|Звук, готовый к прослушиванию|Звук, готовий до прослуховування|Ses, dinlemeye hazır|Âm thanh, nghe được ngay|ध्वनि, सुनने के लिए तैयार',
+    'Les notes, pour GarageBand ou Logic': 'The notes, for GarageBand or Logic|Die Noten, für GarageBand oder Logic|Las notas, para GarageBand o Logic|Le note, per GarageBand o Logic|音符。GarageBandやLogic用|GarageBand나 Logic에서 쓸 음표|音符，用于 GarageBand 或 Logic|As notas, para o GarageBand ou o Logic|De noten, voor GarageBand of Logic|Ноты для GarageBand или Logic|Ноти для GarageBand або Logic|Notalar, GarageBand veya Logic için|Các nốt nhạc, cho GarageBand hoặc Logic|सुर, GarageBand या Logic के लिए',
+    'Préparation…': 'Preparing…|Wird vorbereitet …|Preparando…|Preparazione…|準備中…|준비 중…|正在准备…|Preparando…|Voorbereiden…|Подготовка…|Підготовка…|Hazırlanıyor…|Đang chuẩn bị…|तैयार हो रहा है…',
+    'Impossible de préparer ce fichier.': 'This file couldn’t be prepared.|Diese Datei konnte nicht vorbereitet werden.|No se ha podido preparar este archivo.|Impossibile preparare questo file.|このファイルを準備できませんでした。|이 파일을 준비할 수 없습니다.|无法准备此文件。|Não foi possível preparar este arquivo.|Dit bestand kon niet worden voorbereid.|Не удалось подготовить этот файл.|Не вдалося підготувати цей файл.|Bu dosya hazırlanamadı.|Không thể chuẩn bị tệp này.|यह फ़ाइल तैयार नहीं की जा सकी।',
+    'Ce morceau dépasse 10 minutes. Exportez plutôt ses notes, en MIDI.': 'This piece is longer than 10 minutes. Export its notes instead, as MIDI.|Dieses Stück ist länger als 10 Minuten. Exportieren Sie stattdessen die Noten als MIDI.|Esta pieza dura más de 10 minutos. Exporte mejor sus notas, en MIDI.|Questo brano supera i 10 minuti. Esporta piuttosto le note, in MIDI.|この曲は10分を超えています。代わりに音符をMIDIで書き出してください。|이 곡은 10분이 넘습니다. 대신 음표를 MIDI로 내보내세요.|此乐曲超过 10 分钟。请改为导出 MIDI 音符。|Esta peça passa de 10 minutos. Exporte antes as notas, em MIDI.|Dit stuk duurt langer dan 10 minuten. Exporteer liever de noten, als MIDI.|Эта пьеса длиннее 10 минут. Экспортируйте лучше её ноты в MIDI.|Цей твір довший за 10 хвилин. Краще експортуйте його ноти в MIDI.|Bu parça 10 dakikadan uzun. Bunun yerine notalarını MIDI olarak dışa aktarın.|Bản nhạc này dài hơn 10 phút. Hãy xuất các nốt nhạc dưới dạng MIDI.|यह रचना 10 मिनट से लंबी है। इसके बजाय इसके सुर MIDI में निर्यात करें।',
     'Au début': 'Back to start|Zum Anfang|Al principio|All’inizio|最初に戻る|처음으로|回到开头|Ao início|Naar het begin|В начало|На початок|Başa dön|Về đầu|शुरुआत में',
     'En boucle': 'Loop|Schleife|En bucle|In loop|ループ|반복|循环|Em loop|Herhalen|По кругу|По колу|Döngü|Lặp lại|लूप',
     'Couper ou remettre cette piste': 'Mute or unmute this track|Diese Spur stummschalten oder wieder einschalten|Silenciar o reactivar esta pista|Disattiva o riattiva questa traccia|このトラックをミュート／解除|이 트랙 끄기 또는 켜기|静音或恢复此音轨|Silenciar ou reativar esta faixa|Dit spoor dempen of weer aanzetten|Выключить или включить эту дорожку|Вимкнути або ввімкнути цю доріжку|Bu parçayı kapat veya aç|Tắt hoặc bật lại track này|इस ट्रैक को बंद या चालू करें',
@@ -1183,11 +1326,11 @@
     'Machines': 'Machines|Maschinen|Máquinas|Macchine|機械|기계|机器|Máquinas|Machines|Машины|Машини|Makineler|Máy móc|मशीनें'
   };
   function langue() { try { return (racine.OKIA && racine.OKIA.langue && racine.OKIA.langue()) || 'fr'; } catch (e) { return 'fr'; } }
-  function dire(mot) {
-    const l = MDMIX.langue || langue(); if (l === 'fr' || !MOTS[mot]) return mot;
+  function dire(mot, en) {
+    const l = en || MDMIX.langue || langue(); if (l === 'fr' || !MOTS[mot]) return mot;
     const k = Math.max(0, ORDRE.indexOf(l)); return MOTS[mot].split('|')[k] || mot;
   }
-  function nomDe(prog) { return prog & 256 ? dire(prog & 128 ? 'Batterie' : instrument(prog).nom) : dire(prog > 127 ? ((prog >> 4) & 7) === 1 ? 'Batterie' : 'Machines' : RECETTES[prog >> 3].nom); }
+  function nomDe(prog, l) { return prog & 256 ? dire(prog & 128 ? 'Batterie' : instrument(prog).nom, l) : dire(prog > 127 ? ((prog >> 4) & 7) === 1 ? 'Batterie' : 'Machines' : RECETTES[prog >> 3].nom, l); }
   function expliquer(a) {
     return dire(a.genre === 'mesure' ? 'Ligne {n}, mesure {m} : {a} signes au lieu de {b}, le reste est un silence.' : 'Ligne {n} : elle doit commencer par un instrument, de 00 à FF.')
       .replace('{n}', a.ligne).replace('{m}', a.mesure).replace('{a}', a.a).replace('{b}', a.b);
@@ -1209,6 +1352,10 @@
 .okia-mdmix .mm-tete .mm-jouer { background: #FF2E17; color: #0E0E0D; min-width: 104px; padding-top: 4px; font-size: 25px; }
 .okia-mdmix .mm-tete .mm-jouer[aria-pressed=true] { background: #0E0E0D; color: #FF2E17; } .okia-mdmix .mm-tete button:disabled { opacity: .35; cursor: default; }
 .okia-mdmix .mm-tete .mm-boucle[aria-pressed=false] { opacity: .3; }
+.mm-sorties { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px; background: #0E0E0D; padding: 2px 0; } .mm-sorties[hidden] { display: none; }
+.okia-mdmix .mm-sorties button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; background: #2B2921; color: #ECE6D6; text-align: left; } .okia-mdmix .mm-sorties button:disabled { cursor: default; color: #A8A496; }
+.okia-mdmix .mm-sorties b { font-size: 24px; padding-top: 3px; color: #FF6A55; min-width: 44px; } .okia-mdmix .mm-sorties span { font: 500 15px/1.3 -apple-system, system-ui, sans-serif; letter-spacing: 0; }
+.okia-mdmix .mm-tete .mm-sortir[aria-expanded=true] { background: #0E0E0D; color: #ECE6D6; }
 .mm-bande { position: relative; touch-action: pan-y; cursor: grab; } .mm-bande:active { cursor: grabbing; } .mm-bande canvas { display: block; width: 100%; max-width: none; margin: 0; border-radius: 0; }
 .okia-mdmix .mm-pistes button { position: absolute; left: 0; height: 22px; padding: 3px 9px 0 7px; font-size: 16px; color: #0E0E0D; white-space: nowrap; }
 .okia-mdmix .mm-pistes button::after { content: ""; position: absolute; inset: -11px -8px; } .okia-mdmix .mm-pistes button[aria-pressed=true] { background: #45423A !important; color: #A8A496; text-decoration: line-through; }
@@ -1218,6 +1365,7 @@
 .mm-texte .mm-x { color: #FF8A7A; text-decoration: underline wavy #FF2E17 2px; text-underline-offset: 4px; } .mm-texte .mm-vif { background: #FF2E17; color: #0E0E0D !important; }
 .okia-mdmix-image { display: block; width: 100%; height: auto; }
 @media (max-width: 480px) { .mm-marque { font-size: 28px; padding: 3px 8px 0 10px; } .mm-tempo { font-size: 22px; padding-right: 4px; } .okia-mdmix .mm-tete .mm-jouer { min-width: 88px; font-size: 22px; } .okia-mdmix .mm-tete button { min-width: 44px; padding-left: 9px; padding-right: 9px; } }
+.mm-etroit .mm-marque, .mm-mini .mm-tempo { display: none; } .okia-mdmix.mm-mini .mm-jouer { margin-right: auto; } .okia-mdmix.mm-etroit .mm-tempo { padding: 3px 2px 0 11px; } .okia-mdmix.mm-etroit .mm-tete button:not(.mm-jouer) { min-width: 42px; padding: 0 7px; }
 @media print { .okia-mdmix.mm-fige { display: none !important; } }
 @media (forced-colors: active) { .okia-mdmix button { border: 1px solid; } }`;
   function habiller() {
@@ -1283,7 +1431,7 @@
   }
 
   const MDMIX = racine.MDMIX = { lire, habiller, hauteur, colorer, planche, image, poser, chanter, sonner, frapper, table, lignes, poserNotes, preparer, expliquer, nomDe, dire,
-    RECETTES, TAMBOURS, STUDIO, INSTRUMENTS, attendre, tableStudio, TEINTES, Lecteur, demarrer, eveiller, langue: null, dossier: null, tenir() {}, arreter() { if (actif) actif.arreter(); }, joue: () => !!actif };
+    RECETTES, TAMBOURS, STUDIO, INSTRUMENTS, attendre, tableStudio, wav, midi, titreDe, TEINTES, Lecteur, demarrer, eveiller, langue: null, dossier: null, livrer: typeof document === 'undefined' || dansUneApp() ? null : telecharger, copier, tenir() {}, arreter() { if (actif) actif.arreter(); }, joue: () => !!actif };
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.hidden) MDMIX.arreter(); });
   if (typeof module !== 'undefined' && module.exports) module.exports = MDMIX;
 })(typeof window !== 'undefined' ? window : globalThis);
