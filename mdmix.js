@@ -378,8 +378,8 @@
   // Une note. `noire` : la durée d'un temps, pour ce qui hache en rythme. `rang` : sa place dans le morceau, pour que deux
   // notes ne soient jamais tout à fait pareilles, et que le morceau sonne pourtant pareil à chaque écoute.
   // `prog` + 256 : l'instrument du studio qui porte ce code.
-  function sonner(x, sortie, t, duree, prog, h, noire, rang) {
-    const I = prog & 256 ? instrument(prog) : null; if (I && (I.prise || I.banque) && (I.prise || rejouer(x, sortie, t, duree, I, h, rang || 0, des((rang || 0) * 53 + h * 7 + prog)))) { if (I.prise) interpreter(x, sortie, t, duree, prog, h, rang); return; }
+  function sonner(x, sortie, t, duree, prog, h, noire, rang, tot = x.currentTime) {
+    const I = prog & 256 ? instrument(prog) : null; if (I && (I.prise || I.banque) && (I.prise || rejouer(x, sortie, t, duree, I, h, rang || 0, des((rang || 0) * 53 + h * 7 + prog), tot))) { if (I.prise) interpreter(x, sortie, t, duree, prog, h, rang, tot); return; }
     const R = I || RECETTES[prog >> 3], v = prog & 7, f = 440 * Math.pow(2, (h - 69) / 12 + (R.octave || 0)), place = rang || 0, sort = des(place * 53 + h * 7 + prog);
     const [a, d, s, r] = R.env, fin = Math.max(t + duree * .95, t + a), arret = fin + r * 3 + .03;
     const haut = .2 * R.n * (.94 + sort() * .1) * (place % 4 === 0 ? 1.1 : 1) * (1 + Math.max(0, 3 - v) * .1);              // le temps fort appuie un peu
@@ -678,10 +678,21 @@
       }).then(b => {
         // Chaque navigateur ajoute au début un peu de silence, ou l'enlève : on mesure ce décalage une fois.
         let i = 0; const v = []; for (let k = 0; k < b.numberOfChannels; k++) v.push(b.getChannelData(k)); while (i < b.length && v.every(d => Math.abs(d[i]) <= .03)) i++;
-        R.ecart = i / b.sampleRate - S.t0; if (Math.abs(R.ecart) > .1) R.ecart = 0; R.p = S.p; R.b = b;
+        R.ecart = i / b.sampleRate - S.t0; if (Math.abs(R.ecart) > .1) R.ecart = 0; R.p = S.p; R.a = attaques(b, S.p, R.ecart); R.b = b;
       })).catch(() => { R.rate = true; });
     }
     return R;
+  }
+  // Un archet, un souffle mettent du temps à sonner : pour chaque prise, l'instant où elle atteint la moitié de sa force d'attaque.
+  // Sans en tenir compte, les cordes arrivent un dixième de seconde après la batterie.
+  function attaques(b, p, ecart) {
+    const F = b.sampleRate, pas = Math.round(F * .002), v = []; for (let k = 0; k < b.numberOfChannels; k++) v.push(b.getChannelData(k));
+    return p.map(q => {
+      const o = Math.round((q[1] + ecart) * F), e = []; let fort = 0;
+      for (let k = 0; k < 200; k++) { let s = 0; for (const d of v) for (let j = o + k * pas; j < o + (k + 1) * pas; j++) s += (d[j] || 0) * (d[j] || 0); e.push(s); }
+      const l = e.map((_, k) => Math.max(...e.slice(Math.max(0, k - 4), k + 1))); fort = Math.max(...l);
+      return Math.min(.13, Math.max(0, l.findIndex(s => s >= fort / 4)) * pas / F);
+    });
   }
   // Ce qu'il reste à lire et à décoder avant de jouer M ; null quand tout est là. Un fichier manqué se redemande à la fois suivante.
   function attendre(x, M, encore) {
@@ -689,24 +700,26 @@
     const r = []; M.pistes.forEach(p => { if (p.prog < 128 && p.notes.length) { const I = instrument(p.prog); if (I.banque) fichiers(I.banque).forEach(c => { let R = ruban(x, c); if (R.rate && encore) { rubans.delete(c + '@' + x.sampleRate); R = ruban(x, c); } if (!R.b && !R.rate) r.push(R.pret); }); } });
     return r.length ? Promise.all(r) : null;
   }
-  function rejouer(x, sortie, t, duree, I, h, place, sort) {
+  function rejouer(x, sortie, t, duree, I, h, place, sort, tot) {
     const M = melange2[I.banque], c = M ? M.find(m => h >= m[1] && h < m[2])[0] : I.banque;
     const R = ruban(x, c); if (!R.b) return false;
     h += 12 * (I.monte || 0); let d = 1e9; for (const p of R.p) d = Math.min(d, Math.abs(p[0] - h));
     const choix = R.p.filter(p => Math.abs(p[0] - h) < d + .5), P = choix[place % choix.length], v = Math.pow(2, (h - P[0]) / 12 + (sort() - .5) * 3 / 1200);
-    const appui = (.86 + sort() * .12) * (place % 8 === 0 ? 1.12 : place % 4 === 0 ? 1.05 : 1), niv = .62 * (I.b || 1) * appui, a = P[3] ? .012 : .0015, o = x.createBufferSource(), e = gain(x, 0, sortie), debut = P[1] + R.ecart;
-    t += sort() * .006; let fin = Math.max(t + duree * .98, t + a); if (!P[3]) fin = Math.min(fin, t + P[2] / v);
+    const appui = (.86 + sort() * .12) * (place % 8 === 0 ? 1.12 : place % 4 === 0 ? 1.05 : 1), niv = .62 * (I.b || 1) * appui, a = P[3] ? .012 : .0015, o = x.createBufferSource(), e = gain(x, 0, sortie), voulu = R.a[R.p.indexOf(P)] / v;
+    // La note part en avance, de la durée de son attaque ; ce qui tomberait avant `tot` se prend dans la prise, déjà lancée.
+    t += sort() * .006; const juste = t; t = Math.max(Math.min(t, tot), t - voulu); const saut = (voulu - (juste - t)) * v, debut = P[1] + R.ecart + saut;
+    let fin = Math.max(juste + duree * .98, t + a); if (!P[3]) fin = Math.min(fin, t + (P[2] - saut) / v);
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(niv, t + a); e.gain.setValueAtTime(niv, fin); e.gain.setTargetAtTime(0, fin, I.fin / 3);
     o.buffer = R.b; o.playbackRate.value = v; o.connect(filtrer(x, 'lowpass', Math.min(17000, 6500 + 11000 * appui), .5, e));
-    if (P[3]) { o.loop = true; o.loopStart = debut + P[3]; o.loopEnd = debut + P[4]; o.start(t, debut); o.stop(fin + I.fin * 3 + .05); } else o.start(t, debut, Math.min(P[2], (fin - t + I.fin * 3 + .05) * v));
+    if (P[3]) { o.loop = true; o.loopStart = debut - saut + P[3]; o.loopEnd = debut - saut + P[4]; o.start(t, debut); o.stop(fin + I.fin * 3 + .05); } else o.start(t, debut, Math.min(P[2] - saut, (fin - t + I.fin * 3 + .05) * v));
     return true;
   }
-  function interpreter(x, sortie, t, duree, prog, h, rang) {
-    const I = instrument(prog); if (I.banque && rejouer(x, sortie, t, duree, I, h, rang || 0, des((rang || 0) * 53 + h * 7 + prog))) return;
+  function interpreter(x, sortie, t, duree, prog, h, rang, tot = x.currentTime) {
+    const I = instrument(prog); if (I.banque && rejouer(x, sortie, t, duree, I, h, rang || 0, des((rang || 0) * 53 + h * 7 + prog), tot)) return;
     const v = prog & 7, place = rang || 0, sort = des(place * 53 + h * 7 + prog), haut = h + 12 * (I.octave || 0);
     const [b, vitesse] = enregistrer(x, I, haut, Math.floor(sort() * 3)), o = x.createBufferSource(), e = gain(x, 0, sortie), f = 440 * Math.pow(2, (haut - 69) / 12);
     const appui = (.86 + sort() * .12) * (place % 8 === 0 ? 1.12 : place % 4 === 0 ? 1.05 : 1), niv = .26 * I.n * appui, a = I.attaque || .0015, fin = Math.max(t + duree * .98, t + a), retard = I.tourne ? sort() * .004 : sort() * .006;
-    t += retard; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(niv, t + a); e.gain.setValueAtTime(niv, Math.max(fin, t + a)); e.gain.setTargetAtTime(0, Math.max(fin, t + a), I.fin / 3);
+    t = Math.max(Math.min(t, tot), t + retard - (a > .01 ? a / 2 : 0)); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(niv, t + a); e.gain.setValueAtTime(niv, Math.max(fin, t + a)); e.gain.setTargetAtTime(0, Math.max(fin, t + a), I.fin / 3);
     let vers = e; const arret = fin + I.fin * 3 + .05;
     if (I.tremolo) { const g = gain(x, 1 - I.tremolo[1] / 2, e), l = x.createOscillator(); l.frequency.value = I.tremolo[0]; l.connect(gain(x, I.tremolo[1] / 2, g.gain)); l.start(t); l.stop(arret); vers = g; }
     const clair = Math.max((I.voile[0] + I.voile[1] * v) * (.75 + appui * .3), f * 1.6), fi = filtrer(x, 'lowpass', clair, .6, vers);
@@ -765,7 +778,7 @@
           if (c < de || c >= a) return;
           const t = Math.max(x.currentTime, t0 + (c - p0) * croche);
           if (p.prog > 127) { frapper(x, bus[i], t, p.prog + M.studio, n.s, n.c + i * 5); if ((n.s === 'b' || n.s === 'B') && (!p.v || p.v(n.c) > 2)) T.pompe(t, croche); }
-          else sonner(x, bus[i], t, n.d * croche, p.prog + M.studio, n.h, croche * 2, n.c);
+          else sonner(x, bus[i], t, n.d * croche, p.prog + M.studio, n.h, croche * 2, n.c, Math.max(x.currentTime, t0));
         });
       });
     }
