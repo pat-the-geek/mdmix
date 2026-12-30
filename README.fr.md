@@ -182,6 +182,8 @@ Les mots d’une recette sont expliqués en tête de la partie 2 de `mdmix.js`. 
 - Les instruments enregistrés n’ont qu’une façon de jouer : ni legato, ni pédale. Un musicien fait mieux.
 - Il écrit des fichiers MIDI, mais n’en lit pas.
 
+Écrire la musique en simples lettres n’est pas une idée neuve : Chris Walshaw notait déjà ainsi des airs folk dans les années 1980, et c’est devenu la [notation ABC](https://abcnotation.com/history). md|mix lui doit un salut.
+
 Il reste petit exprès. Pour des partitions à imprimer, voyez [abcjs](https://github.com/paulrosen/abcjs) ; pour programmer de la musique en direct, [Strudel](https://strudel.cc).
 
 ## Dans ce dépôt

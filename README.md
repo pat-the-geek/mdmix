@@ -182,6 +182,8 @@ The words of a recipe are French, and explained at the top of section 2 of `mdmi
 - The recorded instruments have only one way of playing: no legato, no pedal. A musician does better.
 - It writes MIDI files, but does not read them.
 
+Writing music as plain letters is not a new idea: Chris Walshaw was noting down folk tunes that way in the 1980s, and it became [ABC notation](https://abcnotation.com/history). md|mix owes it a nod.
+
 It is kept small on purpose. For printed scores, look at [abcjs](https://github.com/paulrosen/abcjs); for live coding, at [Strudel](https://strudel.cc).
 
 ## In this repository
